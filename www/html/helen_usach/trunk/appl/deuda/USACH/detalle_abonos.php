@@ -36,9 +36,10 @@ try {
     $pdf->datosDeuda=$datos;$pdf->SetCreator('HELEN USACH');$pdf->SetTitle('Detalle Abonos - Deuda '.$id);
     $pdf->SetMargins(15,65,15);$pdf->SetAutoPageBreak(false,18);$pdf->AddPage();
     // Un registro por ABONO; LEFT JOIN conserva pagos sin plan o sin origen catalogado.
-    $sql="SELECT A.COD_ABONO,PP.ANO_COBRO ANO_CUOTA,TO_CHAR(A.FECHA_ABONO,'DD/MM/YYYY') FECHA_ABONO,
+    $sql="SELECT A.COD_ABONO,TO_CHAR(A.FECHA_ABONO,'DD/MM/YYYY') FECHA_ABONO,PP.ANO_COBRO ANO_CUOTA,
         CASE WHEN TD.COD_MONEDA=3 THEN A.MONTO_MONEDA
              ELSE A.MONTO_PESOS/NULLIF(f_mon_get_valor_moneda(3,A.FECHA_ABONO),0) END MONTO_UTM,
+        A.MONTO_PESOS,
         OP.NOM_ORIGEN_PAGO ORIGEN
         FROM ABONO A JOIN DEUDA D ON D.COD_DEUDA=A.COD_DEUDA
         JOIN TIPO_DEUDA TD ON TD.COD_TIPO_DEUDA=D.COD_TIPO_DEUDA
