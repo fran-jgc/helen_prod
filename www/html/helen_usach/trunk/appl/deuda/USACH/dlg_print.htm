@@ -21,6 +21,8 @@ function get_returnVal() {
 		alert('La deuda está en estado "no exigible"');
 		return;
 	}*/
+	if (document.getElementById('detalle_abonos').checked)
+		return 'DETALLE_ABONOS';
 	if (document.getElementById('logo').checked)
 		res = "SI";
 	else if (document.getElementById('sinlogo').checked)
@@ -106,11 +108,9 @@ function show_tabla_lista_tecnica(showme_1ista_tecnica, showme_formato) {
 <div class="titulo_tabla_wm">&nbsp;&nbsp;Imprimir Deuda</div>
 <form id="form1" name="form1" method="post" action="">
 	<input name="cod_estado_deuda"id="cod_estado_deuda" type="hidden" value="{COD_ESTADO_DEUDA}">
+	
 	<table width="435" border="0" class="table2_wm" align="left">  
-  		<tr align="left" class="table_wm" height="26">
-    		<th align="left" colspan="3"></th>
-			<th width="119" align="left"></th>
-  		</tr>
+  		
   		<tr align="left" class="table2_wm" height="26"> 
     	 	
 			<td align="left">
@@ -120,11 +120,13 @@ function show_tabla_lista_tecnica(showme_1ista_tecnica, showme_formato) {
 				<label><input name="conlogo" type="radio"  id="sinlogo" value="2" checked="checked">Impresión Deuda</label>
 			</td>
   		</tr> 
+        <tr><td colspan="2"><label><input name="conlogo" type="radio" id="detalle_abonos" value="3">Detalle Abonos (PDF)</label></td></tr>
+
   		<tr align="left"> 
 			<td width="96" height="26" align="left"></td>
 			<td height="26" align="right" colspan="3">
 				<input name="OK" type="button" value="OK"  onclick="okMe();" class="button"/>
-				<input name="Cancelar" type="button" value="Cancelar" onclick="closeMe();" class="button"/>
+				<!--<input name="Cancelar" type="button" value="Cancelar" onclick="closeMe();" class="button"/>-->
 		  </td>
   		</tr> 		
 </table>

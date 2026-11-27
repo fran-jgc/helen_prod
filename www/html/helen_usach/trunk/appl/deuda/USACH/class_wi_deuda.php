@@ -4,6 +4,23 @@
 ////////////////////////////////////////////////////
 
 class wi_deuda extends wi_deuda_base {
+    // DETALLE_ABONOS_PDF_V1: el permiso de imprimir del registro precede a esta ruta.
+    function print_record() {
+        if (!isset($_POST['wi_hidden']) || $_POST['wi_hidden'] !== 'DETALLE_ABONOS') return parent::print_record();
+        $id = (string)$this->get_key();
+        if (!preg_match('/^[1-9][0-9]{0,9}$/D', $id) || !session::is_set('COD_USUARIO')) {
+            $this->alert('Abra una deuda existente antes de imprimir su detalle de abonos.');
+            return;
+        }
+        $token = bin2hex(random_bytes(24));
+        session::set('DEUDA_DETALLE_ABONOS', array('deuda'=>$id,'usuario'=>session::get('COD_USUARIO'),
+            'token'=>$token,'vence'=>time()+300));
+        $this->redraw();
+        $url='USACH/detalle_abonos.php?token='.rawurlencode($token);
+        print '<p><a target="_blank" rel="noopener" href="'.htmlspecialchars($url,ENT_QUOTES,'UTF-8').'">Descargar Detalle Abonos (PDF)</a></p>';
+        // La descarga ocurre en un iframe para conservar la deuda y evitar bloqueos de popups.
+        print '<iframe title="Descargar detalle de abonos" style="display:none" src="'.htmlspecialchars($url,ENT_QUOTES,'UTF-8').'"></iframe>';
+    }
 	const K_ESTADO_DEUDA_NO_EXIGIBLE= 1;
 	const K_ESTADO_DEUDA_EXIGIBLE 	= 2;
 function __construct($cod_item_menu) {		
@@ -46,8 +63,8 @@ function __construct($cod_item_menu) {
 						  										, 4, ''
 						  										, 5, ''
 						  										,21, ''
-						  										, '') DISPLAY_DEVOLUCION
-						  			, 'DEUDA INTERNALIZADA' TITULO_DEUDA_MOROSA
+						  										, 'none') DISPLAY_DEVOLUCION
+						  			, 'EN COBRANZA EXTERNA' TITULO_DEUDA_MOROSA
 						  			, 'none' VISIBLE_CAMPO
 						  			, '' TITULO_DEUDOR_CRUZADO
 									, 'none' VISIBLE_DEUDOR_CRUZADO

@@ -29,10 +29,6 @@ if (K_TIPO_BD=="oci"){
 					,'' MOTIVO
 					,'' RUT_RECIBE
 					,'' DIG_VERIF
-					,'' DESTRUCCION
-					,'' RETIRO
-					,'' ENVIO_DOMICILIO
-					,'' ENVIO_CORREO
 			FROM DUAL";
 }else if (K_TIPO_BD=="mssql"){
 	$sql = "select NOMBRE + ' ' + APELLIDO_PATERNO + ' ' +APELLIDO_MATERNO NOM_DEUDOR
@@ -47,11 +43,7 @@ if (K_TIPO_BD=="oci"){
 					,'' COD_USUARIO
 					,'' MOTIVO
 					,'' RUT_RECIBE
-					,'' DIG_VERIF
-					,'' DESTRUCCION
-					,'' RETIRO
-					,'' ENVIO_DOMICILIO
-					,'' ENVIO_CORREO" ;	
+					,'' DIG_VERIF";	
 
 }
 $dw_datos = new datawindow($sql);
@@ -62,15 +54,6 @@ $dw_datos->add_control(new static_text('FECHA'));
 $dw_datos->add_control(new static_text('USUARIO'));
 $dw_datos->add_control(new edit_text_upper('MOTIVO',50,50));
 
-
-$dw_datos->add_control($control=new edit_radio_button('DESTRUCCION', 'S', 'N', '','DESTRUCCION'));
-$control->set_onChange("checked_radio_button(this);");
-$dw_datos->add_control($control=new edit_radio_button('RETIRO', 'S', 'N', '','DESTRUCCION'));
-$control->set_onChange("checked_radio_button(this);");
-$dw_datos->add_control($control=new edit_radio_button('ENVIO_DOMICILIO', 'S', 'N', '','DESTRUCCION'));
-$control->set_onChange("checked_radio_button(this);");
-$dw_datos->add_control($control=new edit_radio_button('ENVIO_CORREO', 'S', 'N', '','DESTRUCCION'));
-$control->set_onChange("checked_radio_button(this);");
 
 $dw_datos->add_control($control = new edit_num('RUT_RECIBE', 10, 8,'DIG_VERIF'));
 $dw_datos->add_control(new edit_dig_verif('DIG_VERIF', 'RUT_RECIBE'));

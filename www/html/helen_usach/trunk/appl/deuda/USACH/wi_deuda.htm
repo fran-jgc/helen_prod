@@ -58,7 +58,7 @@
 				</table>
 				</td>
 				<td width="68" style="display:{DISPLAY_BOLETA}">{WDEUDA_CREA_BOLETA}</td>				
-				<td width="68" >{WI_DEVOLUCION}</td>
+				<td width="68" style="display:{DISPLAY_DEVOLUCION}">{WI_DEVOLUCION}</td>
 				<td width="68"><input id="b_print" name="b_print" type="button" onclick="var vl_tab = document.getElementById('wi_current_tab_page'); if (TabbedPanels1 && vl_tab) vl_tab.value =TabbedPanels1.getCurrentTabIndex(); if (document.getElementById('b_save')) { if (validate_save()) { document.getElementById('wi_hidden').value = 'save_desde_print'; document.getElementById('b_save').click(); return true; } else return false; } else return dlg_print(this);" 
 						onmouseover="entrada(this, '../../../../commonlib_seven/trunk/images/b_print_over.jpg')" 
 						onmouseout="salida(this, '../../../../commonlib_seven/trunk/images/b_print.jpg')"
