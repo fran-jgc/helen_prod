@@ -6,7 +6,7 @@ class PdfDetalleAbonos extends TCPDF
     public $datosDeuda=array();
     private $filaAlterna=false;
     private $fechaHoraEmision=null;
-    private $anchos=array(32,30,38,80);
+    private $anchos=array(32,30,38,35,45);
     public function Header()
     {
         if($this->fechaHoraEmision===null){
@@ -36,14 +36,14 @@ class PdfDetalleAbonos extends TCPDF
             $this->SetX(15);$this->MultiCell(180,7,$texto,0,'L',true,1);
         }
         $this->SetX(15);$this->SetFont('helvetica','',8);
-        $this->Ln(3);$this->Cell(180,6,'Solo abonos vigentes. Montos expresados en UTM.',0,1,'L');
+        $this->Ln(3);$this->Cell(180,6,'Solo abonos vigentes. Montos expresados en UTM y pesos.',0,1,'L');
         if(isset($r['COD_MONEDA'])&&(int)$r['COD_MONEDA']!==3){
             $this->SetX(15);$this->MultiCell(180,5,'Conversión desde pesos con la UTM vigente en la fecha de cada abono.',0,'L',false,1);
         }
         $this->SetDrawColor(201,216,217);$this->SetLineWidth(0.15);
         $this->SetFillColor(0,127,121);$this->SetTextColor(255,255,255);$this->SetFont('helvetica','B',9);
-        foreach(array('Código abono','Año cuota','Monto UTM','Origen') as $i=>$titulo) {
-            $this->Cell($this->anchos[$i],9,$titulo,1,0,$i===2?'R':($i<2?'C':'L'),true);
+        foreach(array('Código abono','Año cuota','Monto UTM','Monto pesos','Origen') as $i=>$titulo) {
+            $this->Cell($this->anchos[$i],9,$titulo,1,0,($i===2||$i===3)?'R':($i<2?'C':'L'),true);
         }
         $this->Ln();$this->SetTextColor(0,0,0);$this->SetFont('helvetica','',9);
         $this->SetTopMargin($this->GetY());
@@ -58,8 +58,10 @@ class PdfDetalleAbonos extends TCPDF
         // TCPDF restaura la fuente del cuerpo tras Header; fijarla antes de medir y dibujar.
         $this->SetFont('helvetica','',9);$this->setCellPaddings(2,1.5,2,1.5);
         if(!isset($r['MONTO_UTM'])||!is_numeric($r['MONTO_UTM']))throw new RuntimeException('No se pudo determinar el monto UTM de un abono.');
+        if(!isset($r['MONTO_PESOS'])||!is_numeric($r['MONTO_PESOS']))throw new RuntimeException('No se pudo determinar el monto en pesos de un abono.');
         $valores=array((string)$r['COD_ABONO'],isset($r['ANO_CUOTA'])?(string)$r['ANO_CUOTA']:'Sin cuota',
-            number_format((float)$r['MONTO_UTM'],4,',','.'),$r['ORIGEN']?:'Sin origen informado');
+            number_format((float)$r['MONTO_UTM'],4,',','.'),
+            number_format((float)$r['MONTO_PESOS'],0,',','.'),$r['ORIGEN']?:'Sin origen informado');
         $alto=7;
         foreach($valores as $i=>$v)$alto=max($alto,$this->getStringHeight($this->anchos[$i],$v));
         if($alto>180)throw new RuntimeException('El origen del abono excede el espacio disponible.');
@@ -68,7 +70,7 @@ class PdfDetalleAbonos extends TCPDF
         $this->SetFillColor($this->filaAlterna?242:255,$this->filaAlterna?247:255,$this->filaAlterna?247:255);
         $x=15;$y=$this->GetY();
         foreach($valores as $i=>$v){
-            $this->MultiCell($this->anchos[$i],$alto,$v,1,$i===2?'R':($i<2?'C':'L'),true,0,$x,$y,true,0,false,true,$alto,'M');
+            $this->MultiCell($this->anchos[$i],$alto,$v,1,($i===2||$i===3)?'R':($i<2?'C':'L'),true,0,$x,$y,true,0,false,true,$alto,'M');
             $x+=$this->anchos[$i];
         }
         $this->SetXY(15,$y+$alto);
