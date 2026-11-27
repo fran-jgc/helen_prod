@@ -42,7 +42,7 @@ class PdfDetalleAbonos extends TCPDF
         }
         $this->SetDrawColor(201,216,217);$this->SetLineWidth(0.15);
         $this->SetFillColor(0,127,121);$this->SetTextColor(255,255,255);$this->SetFont('helvetica','B',9);
-        foreach(array('Código abono','Año cuota','Monto UTM','Monto pesos','Origen') as $i=>$titulo) {
+        foreach(array('Fecha Abono','Año cuota','Monto UTM','Monto pesos','Origen') as $i=>$titulo) {
             $this->Cell($this->anchos[$i],9,$titulo,1,0,($i===2||$i===3)?'R':($i<2?'C':'L'),true);
         }
         $this->Ln();$this->SetTextColor(0,0,0);$this->SetFont('helvetica','',9);
@@ -59,7 +59,7 @@ class PdfDetalleAbonos extends TCPDF
         $this->SetFont('helvetica','',9);$this->setCellPaddings(2,1.5,2,1.5);
         if(!isset($r['MONTO_UTM'])||!is_numeric($r['MONTO_UTM']))throw new RuntimeException('No se pudo determinar el monto UTM de un abono.');
         if(!isset($r['MONTO_PESOS'])||!is_numeric($r['MONTO_PESOS']))throw new RuntimeException('No se pudo determinar el monto en pesos de un abono.');
-        $valores=array((string)$r['COD_ABONO'],isset($r['ANO_CUOTA'])?(string)$r['ANO_CUOTA']:'Sin cuota',
+        $valores=array($r['FECHA_ABONO'],isset($r['ANO_CUOTA'])?(string)$r['ANO_CUOTA']:'Sin cuota',
             number_format((float)$r['MONTO_UTM'],4,',','.'),
             number_format((float)$r['MONTO_PESOS'],0,',','.'),$r['ORIGEN']?:'Sin origen informado');
         $alto=7;
