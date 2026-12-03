@@ -1,150 +1,0 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-	<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
-	<title>Documento sin t&iacute;tulo</title> <link type="text/css" rel="stylesheet" href="estilos.css">
-	<link href="style_web_pay_usach.css" rel="stylesheet" type="text/css" />
-</head>
-<body><div  class="container">	<h3>Consulta de deuda</h3>	<div class="sesion">		<a href="cambio_clave.php">Cambio de clave</a>		<a href="cerrar_sesion.php">Cerrar sesión</a>	</div>
-	<table  border="0" cellpadding="0" cellspacing="0">		<tr>			<td>
-				<table border="0" align="left" cellpadding="4" cellspacing="1" class="tabla_deuda">
-					<tr valign="middle">
-						<td >
-							<div align="left">RUT:</div>
-						</td>
-						<td  >
-							<div class="deuda_resultado" align="left">{RUT} - {DIG_VERIF}</div>
-						</td>
-					</tr>
-					<tr valign="middle">
-						<td >
-							<div align="left">Nombre:</div>
-						</td>
-						<td >
-							<div align="left" class="deuda_resultado">{NOMBRE}</div>
-						</td>
-					</tr>
-					<tr valign="middle">
-						<td  class="tablas">
-							<div align="left">Direcci&oacute;n Particular:</div>
-						</td>
-						<td >
-							<div align="left" class="deuda_resultado">{DIRECCION}</div>
-						</td>
-					</tr>
-					<tr valign="middle">
-						<td  class="tablas">
-							<div align="left">Fono Particular:</div>
-						</td>
-						<td >
-							<div align="left" class="deuda_resultado">{FONO_PARTICULAR}</div>
-						</td>
-					</tr>
-					<tr valign="middle">
-						<td  class="tablas">
-							<div align="left">E-mail Particular:</div>
-						</td>
-						<td >
-							<div align="left" class="deuda_resultado">{EMAIL_PARTICULAR}</div>
-						</td>
-					</tr>
-					<tr valign="middle">
-						<td  class="tablas">
-							<div align="left">Direcci&oacute;n Comercial:</div>
-						</td>
-						<td >
-							<div align="left" class="deuda_resultado">{DIRECCION_COMERCIAL}</div>
-						</td>
-					</tr>
-					<tr valign="middle">
-						<td  class="tablas">
-							<div align="left">Fono Comercial:</div>
-						</td>
-						<td >
-							<div align="left" class="deuda_resultado">{FONO_COMERCIAL}</div>
-						</td>
-					</tr>
-					<tr valign="middle">
-						<td  class="tablas">
-							<div align="left">E-mail Comercial:</div>
-						</td>
-						<td >
-							<div align="left" class="deuda_resultado">{EMAIL_COMERCIAL}</div>
-						</td>
-					</tr>
-				</table>
-			</td>
-		</tr>
-		<tr>
-			<td>
-				<table align="left" cellpadding="4" cellspacing="1" class="tabla_deuda tabla_dos" >					<thead>
-						<tr valign="middle" >
-							<th width="10%">
-								<div align="center">N&ordm; Deuda</div>
-							</th>
-							<th width="28%">
-								<div align="center">Estado</div>
-							</th>
-							<th width="14%">
-								<div align="center">Tipo deuda</div>
-							</th>
-							<th width="10%">
-								<div align="center">Moneda</div>
-							</th>
-							<th width="12%">
-								<div align="center">Fecha Inicio</div>
-							</th>
-							<th width="13%" >
-								<div align="center">Saldo</div>
-							</th>
-							<th width="13%">
-								<div align="center">Saldo pesos</div>
-							</th>
-						</tr>					</thead>
-					<!-- startBlock(deuda) -->					<tbody>
-						<tr valign="middle" >
-							<td>
-								<div class="deuda_resultado" align="center">
-									<a href="detalle_deuda.php?id={COD_DEUDA_DECODE}">{COD_DEUDA}</a>
-								</div>
-							</td>
-							<td>
-								<div class="deuda_resultado">{NOM_ESTADO_DEUDA}</div>
-							</td>
-							<td>
-								<div class="deuda_resultado">{COD_TIPO_DEUDA}</div>
-							</td>
-							<td>
-								<div class="deuda_resultado">{SIMBOLO}</div>
-							</td>
-							<td>
-								<div class="deuda_resultado">{FECHA_INICIO_COBRO}</div>
-							</td>
-							<td>
-								<div class="deuda_resultado" align="right">{SALDO}</div>
-							</td>
-							<td>
-								<div class="deuda_resultado" align="right">{SALDO_PESOS}</div>
-							</td>
-						</tr>					</tbody>
-					<!-- endBlock(deuda) -->
-				</table>
-			</td>
-		</tr>
-		<tr>
-			<td>
-				<table width="1000">
-					<tr>						
-						<td>&nbsp;</td>
-					</tr>
-					<tr>
-						<td align="right">
-							<a class="subir" href="javascript:window.scroll(0,0)">Subir</a>
-						</td>								
-					</tr>							
-				</table>	
-			</td>
-		</tr>
-	</table></div>
-</body>
-</html>
