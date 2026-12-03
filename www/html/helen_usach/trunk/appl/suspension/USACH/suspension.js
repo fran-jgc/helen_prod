@@ -373,6 +373,7 @@ function f_valida_ano(ve_ano, ve_ano_actual) {
 				return false;
 			}
 			
+			// ESTE ELSE IF SE DESHABILITA CUANDO SE APRUEBA LA SUSPENSION DE AÑOS ANTERIORES AL ACTUAL, SE DEJA COMENTADO PARA FUTURO USO
 			else if (ano < (ve_ano_actual - 1)) {
 				alert('El ano a suspender solo puede ser el actual o un ano anterior.');
 				set_cod_deuda('');

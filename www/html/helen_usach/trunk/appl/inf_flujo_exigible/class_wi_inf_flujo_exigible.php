@@ -50,18 +50,79 @@ class wi_inf_flujo_exigible extends w_param_informe_helen {
 	}
 	
 	function genera_xls() {
-		ini_set('memory_limit', '128M');
-		ini_set('max_execution_time', 300);
-		require_once dirname(__FILE__)."/../../../../commonlib_seven/trunk/php/libs/simplexlsxgen/src/SimpleXLSXGen.php";
-
-		$db = new database(K_TIPO_BD, K_SERVER, K_BD, K_USER, K_PASS);
-		$ano_sp      = $_POST['ANO_0'];
-		$cod_cartera = $_POST['COD_CARTERA_0'];
-		$this->param = "$ano_sp, $cod_cartera, $this->cod_usuario";
-		$this->sp    = "spi_flujo_exigible";
-		$db->EXECUTE_SP($this->sp, $this->param);
-
-		$sql = "SELECT RUT, DIG_VERIF, COD_DEUDA, TIPO_DEUDA,
+        // No se aumenta el limite vigente ni se modifica el procedimiento Oracle.
+        ini_set('memory_limit', '128M');
+        ini_set('max_execution_time', 300);
+        $inicio = microtime(true);
+        $id = bin2hex(random_bytes(8));
+        $estado = (object) array('etapa' => 'inicio', 'filas' => 0, 'terminado' => false);
+        $archivo = null;
+        $db = null;
+        $reserva = str_repeat('x', 65536);
+        $log = function ($evento) use ($inicio, $id, $estado) {
+            error_log('[FLUJO_EXIGIBLE_XLS] id='.$id.' evento='.$evento.
+                ' etapa='.$estado->etapa.' filas='.$estado->filas.
+                ' segundos='.round(microtime(true)-$inicio, 3).
+                ' memoria_mb='.round(memory_get_usage(true)/1048576, 2).
+                ' pico_mb='.round(memory_get_peak_usage(true)/1048576, 2));
+        };
+        // Reserva minima para registrar tambien agotamiento de memoria.
+        register_shutdown_function(function () use (&$reserva, &$archivo, $estado, $log) {
+            $reserva = null;
+            if (!$estado->terminado) {
+                $error = error_get_last();
+                $tipo = $error ? (int)$error['type'] : 0;
+                $log('terminacion_no_controlada_tipo_'.$tipo);
+            }
+            if ($archivo !== null && is_file($archivo)) {
+                unlink($archivo);
+            }
+        });
+        $log('inicio');
+        try {
+            $ano_sp = isset($_POST['ANO_0']) ? (string)$_POST['ANO_0'] : '';
+            $cartera = isset($_POST['COD_CARTERA_0']) ? (string)$_POST['COD_CARTERA_0'] : '';
+            $usuario = (string)$this->cod_usuario;
+            if (!preg_match('/^[0-9]{4}$/D', $ano_sp) || (int)$ano_sp < 1900 ||
+                !preg_match('/^[0-9]{1,10}$/D', $cartera) ||
+                !preg_match('/^[0-9]{1,10}$/D', $usuario)) {
+                throw new RuntimeException('parametros_invalidos');
+            }
+            $ano = (int)$ano_sp;
+            if (!class_exists('XLSXWriter', false)) {
+                require_once dirname(__FILE__).'/../../../../commonlib_seven/trunk/php/PHP_XLSXWriter_master/xlsxwriter.class.php';
+            }
+            if (!class_exists('ZipArchive')) {
+                throw new RuntimeException('zip_no_disponible');
+            }
+            $writer = new XLSXWriter();
+            $writer->setAuthor('Integrasystem');
+            $header = array(
+                'RUT'=>'integer', 'DV'=>'string', 'COD DEUDA'=>'integer',
+                'TIPO DEUDA'=>'string', 'FECHA INICIO COBRO'=>'string',
+                'ANOS PACTADOS'=>'integer', 'PORC USACH'=>'#,##0.0000',
+                'POR FONDO'=>'#,##0.0000', 'ESTADO DEUDA'=>'string',
+                'NOMBRE UNIVERSIDAD'=>'string', 'NOMBRE CARTERA'=>'string'
+            );
+            for ($i=0; $i<17; $i++) {
+                $header['MONTO '.($ano+$i)] = '#,##0.0000';
+            }
+            $header += array('MONTO 9999'=>'#,##0.0000', 'CTY'=>'#,##0.0000',
+                'CAT'=>'#,##0.0000', 'CRUZADO'=>'string', 'CRUZADO INTERNO'=>'string',
+                'PRORROGA'=>'string', 'SUSPENSION'=>'string', 'FECHA CONDONACION'=>'string',
+                'CUOTA FIJA'=>'string', 'COD CARRERA'=>'integer', 'NOM CARRERA'=>'string');
+            $writer->writeSheetHeader('Detalle', $header);
+            $estado->etapa = 'oracle_procedimiento';
+            $log('antes_sp');
+            $db = new database(K_TIPO_BD, K_SERVER, K_BD, K_USER, K_PASS);
+            $this->param = $ano.', '.(int)$cartera.', '.(int)$usuario;
+            $this->sp = 'spi_flujo_exigible';
+            if (!$db->EXECUTE_SP($this->sp, $this->param)) {
+                throw new RuntimeException('procedimiento_fallido');
+            }
+            $log('despues_sp');
+            $estado->etapa = 'consulta';
+            $sql = "SELECT RUT, DIG_VERIF, COD_DEUDA, TIPO_DEUDA,
 		               to_char(FECHA_INICIO_COBRO, 'dd/mm/yyyy') FECHA_INICIO_COBRO,
 		               ANOS_PACTADOS, PORC_USACH, POR_FONDO, ESTADO_DEUDA,
 		               NOMBRE_UNIVERSIDAD, NOMBRE_CARTERA,
@@ -74,47 +135,98 @@ class wi_inf_flujo_exigible extends w_param_informe_helen {
 		        FROM TEMP_FLUJO_EXIGIBLE
 		        where COD_USUARIO = $this->cod_usuario
 		        ORDER BY RUT";
-		$res = $db->query($sql);
+            $res = $db->query($sql);
+            if ($res === false) {
+                throw new RuntimeException('consulta_fallida');
+            }
+            $campos = ["RUT", "DIG_VERIF", "COD_DEUDA", "TIPO_DEUDA", "FECHA_INICIO_COBRO", "ANOS_PACTADOS", "PORC_USACH", "POR_FONDO", "ESTADO_DEUDA", "NOMBRE_UNIVERSIDAD", "NOMBRE_CARTERA", "MONTO_ANO1", "MONTO_ANO2", "MONTO_ANO3", "MONTO_ANO4", "MONTO_ANO5", "MONTO_ANO6", "MONTO_ANO7", "MONTO_ANO8", "MONTO_ANO9", "MONTO_ANO10", "MONTO_ANO11", "MONTO_ANO12", "MONTO_ANO13", "MONTO_ANO14", "MONTO_ANO15", "MONTO_ANO16", "MONTO_ANO17", "MONTO_9999", "CTY", "CAT", "CRUZADO", "CRUZADO_INTERNO", "PRORROGA", "SUSPENSION", "FECHA_CONDONACION", "CUOTA_FIJA", "COD_CARRERA", "NOM_CARRERA"];
+            $estado->etapa = 'filas';
+            while ($my_row = $db->get_row()) {
+                if ($estado->filas >= 1048575) {
+                    throw new RuntimeException('limite_filas_excel');
+                }
+                $fila = array();
+                foreach ($campos as $campo) {
+                    if (!array_key_exists($campo, $my_row)) {
+                        throw new RuntimeException('columna_ausente');
+                    }
+                    $fila[] = $my_row[$campo];
+                }
+                $writer->writeSheetRow('Detalle', $fila);
+                $estado->filas++;
+                if ($estado->filas % 10000 === 0) {
+                    $log('avance');
+                }
+            }
+            if ($db->database_type == 'oci' && $db->query_id) {
+                $error = oci_error($db->query_id);
+                if ($error !== false) {
+                    throw new RuntimeException('lectura_oracle_fallida');
+                }
+                oci_free_statement($db->query_id);
+                $db->query_id = false;
+            }
+            $estado->etapa = 'archivo';
+            $archivo = tempnam(sys_get_temp_dir(), 'flujo_xls_');
+            if ($archivo === false) {
+                $archivo = null;
+                throw new RuntimeException('temporal_no_disponible');
+            }
+            chmod($archivo, 0600);
+            $writer->writeToFile($archivo);
+            unset($writer);
+            clearstatcache(true, $archivo);
+            $zip = new ZipArchive();
+            if ($zip->open($archivo, ZipArchive::CHECKCONS) !== true) {
+                throw new RuntimeException('xlsx_invalido');
+            }
+            $valido = $zip->locateName('xl/workbook.xml') !== false &&
+                      $zip->locateName('xl/worksheets/sheet1.xml') !== false;
+            $zip->close();
+            if (!$valido) {
+                throw new RuntimeException('xlsx_incompleto');
+            }
+            if (headers_sent()) {
+                throw new RuntimeException('respuesta_ya_iniciada');
+            }
+            // Un aviso previo no debe mezclarse con los bytes del XLSX.
+            while (ob_get_level() > 0) {
+                if (!ob_end_clean()) {
+                    throw new RuntimeException('buffer_no_limpiable');
+                }
+            }
+            $estado->etapa = 'descarga';
+            $log('archivo_listo');
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment; filename="inf_flujo_exigible.xlsx"');
+            header('Cache-Control: private, no-store');
+            if (readfile($archivo) === false) {
+                throw new RuntimeException('descarga_fallida');
+            }
+            $log('fin');
+        } catch (Throwable $e) {
+            // La referencia permite correlacionar el fallo sin exponer datos del informe.
+            $motivo = $e instanceof RuntimeException && preg_match('/^[a-z_]+$/D', $e->getMessage())
+                ? $e->getMessage() : get_class($e);
+            $log('error_'.$motivo);
+            if (!headers_sent()) {
+                while (ob_get_level() > 0 && ob_end_clean()) {}
+                http_response_code(500);
+                header('Content-Type: text/plain; charset=UTF-8');
+                echo 'No se pudo generar el Excel. Referencia: '.$id;
+            }
+        } finally {
+            $estado->terminado = true;
+            if ($db !== null && $db->database_type == 'oci' && $db->query_id) {
+                oci_free_statement($db->query_id);
+                $db->query_id = false;
+            }
+            if ($archivo !== null && is_file($archivo)) {
+                unlink($archivo);
+            }
+            $archivo = null;
+        }
+    }
 
-		$ano = $this->dws['dw_param']->get_item(0, 'ANO');
-		$rows = [[
-			'<b>RUT</b>', '<b>DV</b>', '<b>COD DEUDA</b>', '<b>TIPO DEUDA</b>',
-			'<b>FECHA INICIO COBRO</b>', '<b>ANOS PACTADOS</b>', '<b>PORC USACH</b>',
-			'<b>POR FONDO</b>', '<b>ESTADO DEUDA</b>', '<b>NOMBRE UNIVERSIDAD</b>', '<b>NOMBRE CARTERA</b>',
-			'<b>MONTO '.($ano+0).'</b>', '<b>MONTO '.($ano+1).'</b>', '<b>MONTO '.($ano+2).'</b>',
-			'<b>MONTO '.($ano+3).'</b>', '<b>MONTO '.($ano+4).'</b>', '<b>MONTO '.($ano+5).'</b>',
-			'<b>MONTO '.($ano+6).'</b>', '<b>MONTO '.($ano+7).'</b>', '<b>MONTO '.($ano+8).'</b>',
-			'<b>MONTO '.($ano+9).'</b>', '<b>MONTO '.($ano+10).'</b>', '<b>MONTO '.($ano+11).'</b>',
-			'<b>MONTO '.($ano+12).'</b>', '<b>MONTO '.($ano+13).'</b>', '<b>MONTO '.($ano+14).'</b>',
-			'<b>MONTO '.($ano+15).'</b>', '<b>MONTO '.($ano+16).'</b>', '<b>MONTO 9999</b>',
-			'<b>CTY</b>', '<b>CAT</b>', '<b>CRUZADO</b>', '<b>CRUZADO INTERNO</b>',
-			'<b>PRORROGA</b>', '<b>SUSPENSION</b>', '<b>FECHA CONDONACION</b>',
-			'<b>CUOTA FIJA</b>', '<b>COD CARRERA</b>', '<b>NOM CARRERA</b>',
-		]];
-		while ($my_row = $db->get_row()) {
-			$rows[] = [
-				$my_row['RUT'], $my_row['DIG_VERIF'], $my_row['COD_DEUDA'], $my_row['TIPO_DEUDA'],
-				$my_row['FECHA_INICIO_COBRO'], $my_row['ANOS_PACTADOS'], $my_row['PORC_USACH'],
-				$my_row['POR_FONDO'], $my_row['ESTADO_DEUDA'], $my_row['NOMBRE_UNIVERSIDAD'],
-				$my_row['NOMBRE_CARTERA'],
-				$my_row['MONTO_ANO1'], $my_row['MONTO_ANO2'], $my_row['MONTO_ANO3'],
-				$my_row['MONTO_ANO4'], $my_row['MONTO_ANO5'], $my_row['MONTO_ANO6'],
-				$my_row['MONTO_ANO7'], $my_row['MONTO_ANO8'], $my_row['MONTO_ANO9'],
-				$my_row['MONTO_ANO10'], $my_row['MONTO_ANO11'], $my_row['MONTO_ANO12'],
-				$my_row['MONTO_ANO13'], $my_row['MONTO_ANO14'], $my_row['MONTO_ANO15'],
-				$my_row['MONTO_ANO16'], $my_row['MONTO_ANO17'], $my_row['MONTO_9999'],
-				$my_row['CTY'], $my_row['CAT'], $my_row['CRUZADO'], $my_row['CRUZADO_INTERNO'],
-				$my_row['PRORROGA'], $my_row['SUSPENSION'], $my_row['FECHA_CONDONACION'],
-				$my_row['CUOTA_FIJA'], $my_row['COD_CARRERA'], $my_row['NOM_CARRERA'],
-			];
-		}
-
-		if ($db->database_type == "oci") {
-			oci_free_statement($db->query_id);
-			$db->query_id = false;
-		}
-
-		\Shuchkin\SimpleXLSXGen::fromArray($rows, 'Detalle')->downloadAs('inf_flujo_exigible.xlsx');
-	}
 }
 ?>

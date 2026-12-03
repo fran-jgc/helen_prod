@@ -194,6 +194,15 @@ class wo_plan_pago extends w_output {
                 'isnull(dbo.f_pp_saldo_mora(PP.COD_PLAN_PAGO, getdate()) + dbo.f_pp_saldo_multa(PP.COD_PLAN_PAGO, getdate()), 0) SALDO_VENCIDO', $sql);
         }
 
+        // Oracle/OCI8 entrega los NUMBER como string y omite el 0 inicial cuando el valor
+        // esta entre -1 y 1 (ej. 0.2341 -> ".2341"). Se castea a float/int antes de
+        // entregarselo a SimpleXLSXGen para evitarlo.
+        $to_num = function($valor) {
+            return ($valor !== null && $valor !== '' && is_numeric($valor))
+                ? ((strpos((string)$valor, '.') !== false) ? (float)$valor : (int)$valor)
+                : $valor;
+        };
+
         $res = $db->query($sql);
         $i = 0;
         while ($my_row = $db->get_row()) {
@@ -201,7 +210,7 @@ class wo_plan_pago extends w_output {
             for ($j = 0; $j < count($this->dw->fields); $j++) {
                 $field = $this->dw->fields[$j]->name;
                 if ($field == 'SALDO_K' || $field == 'SALDO_VENCIDO') {
-                    $data_row[] = $my_row[$field];
+                    $data_row[] = $to_num($my_row[$field]);
                 } elseif (isset($this->headers[$field])) {
                     if ($field == 'ROW')
                         $data_row[] = $i + 1;

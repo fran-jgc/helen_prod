@@ -1,0 +1,31 @@
+[
+    {
+        "name": "segic/cps",
+        "version": "dev-master",
+        "version_normalized": "9999999-dev",
+        "source": {
+            "type": "git",
+            "url": "http://composer:2ZJ3axPvqU5Pp2N2pa89@gitlab.segic.cl/segic/cps-client.git",
+            "reference": "177b25370dfdf354c6a1fb7a392d87766c756339"
+        },
+        "time": "2019-12-05 12:58:55",
+        "type": "yii-extension",
+        "installation-source": "source",
+        "autoload": {
+            "psr-4": {
+                "segic\\cps\\": ""
+            }
+        },
+        "authors": [
+            {
+                "name": "Gilles Grandguillaume",
+                "email": "gilles.grandguillaume@segic.usach.cl"
+            }
+        ],
+        "description": "Modulo ayuda para pago online",
+        "keywords": [
+            "servipag",
+            "webpay"
+        ]
+    }
+]

@@ -25,14 +25,14 @@ class wi_inf_conta_castigo extends w_param_informe_helen {
 		// mandatorys		
 		$this->dws['dw_param']->set_mandatory('COD_FAMILIA_DEUDA', 'Familia Deuda');	
 		$this->dws['dw_param']->set_mandatory('COD_TIPO_DEUDA', 'Tipo Deuda');
-		$this->dws['dw_param']->set_mandatory('ANO', 'Año');	
+		$this->dws['dw_param']->set_mandatory('ANO', 'Aï¿½o');	
 	}
 	function make_filtro() {
 		$cod_familia	= $this->dws['dw_param']->get_item(0, 'COD_FAMILIA_DEUDA'); 
 		$ano 			= $this->dws['dw_param']->get_item(0, 'ANO');
 		$castigo_agosto = $this->dws['dw_param']->get_item(0, 'CASTIGO_AGOSTO');
 		// Filtro
-		$this->filtro = "Familia Deuda = $cod_familia;\nAño = $ano";
+		$this->filtro = "Familia Deuda = $cod_familia;\nAï¿½o = $ano";
 	}
 	function genera_xls() {
 		ini_set('memory_limit', '128M');
@@ -75,6 +75,16 @@ class wi_inf_conta_castigo extends w_param_informe_helen {
 		        ORDER BY COD_TIPO_DEUDA, RUT";
 		$res = $db->query($sql);
 
+		// Oracle/OCI8 entrega los NUMBER como string y omite el 0 inicial cuando el valor
+		// esta entre -1 y 1 (ej. 0.2341 -> ".2341"). Al castear a float/int antes de
+		// entregarselo a SimpleXLSXGen se evita el problema (mismo criterio usado en
+		// inf_conta_castigo de helen_uda).
+		$to_num = function($valor) {
+			return ($valor !== null && $valor !== '' && is_numeric($valor))
+				? ((strpos((string)$valor, '.') !== false) ? (float)$valor : (int)$valor)
+				: $valor;
+		};
+
 		if ($tipo_deuda == 'CR12') {
 			$header_row = ['<b>RUT</b>', '<b>DV</b>', '<b>COD DEUDA</b>', '<b>TIPO DEUDA</b>',
 			               '<b>SALDO ANT '.$ano_ant.'</b>', '<b>SALDO ANT '.$ano_ant.' PESOS</b>',
@@ -86,12 +96,12 @@ class wi_inf_conta_castigo extends w_param_informe_helen {
 			$rows = [$header_row];
 			while ($my_row = $db->get_row()) {
 				$rows[] = [$my_row['RUT'], $my_row['DV'], $my_row['COD_DEUDA'], $my_row['COD_TIPO_DEUDA'],
-				           $my_row['SALDO_ANT'], $my_row['SALDO_ANT_PESOS'],
-				           $my_row['ABONO_MORA_CP'], $my_row['ABONO_MORA_CP_PESOS'],
-				           $my_row['SALDO_CUOTA'], $my_row['SALDO_CUOTA_PESOS'],
+				           $to_num($my_row['SALDO_ANT']), $to_num($my_row['SALDO_ANT_PESOS']),
+				           $to_num($my_row['ABONO_MORA_CP']), $to_num($my_row['ABONO_MORA_CP_PESOS']),
+				           $to_num($my_row['SALDO_CUOTA']), $to_num($my_row['SALDO_CUOTA_PESOS']),
 				           $my_row['FECHA_VENCTO_CUOTA'], $my_row['NOM_CARTERA'],
-				           $my_row['PORC'], $my_row['DESCUENTO_CR12'], $my_row['DESCUENTO_CR12_PESOS'],
-				           $my_row['PORC_INTERNO'], $my_row['PORC_CF'], $my_row['PORC_CU']];
+				           $to_num($my_row['PORC']), $to_num($my_row['DESCUENTO_CR12']), $to_num($my_row['DESCUENTO_CR12_PESOS']),
+				           $to_num($my_row['PORC_INTERNO']), $to_num($my_row['PORC_CF']), $to_num($my_row['PORC_CU'])];
 			}
 		} else {
 			$header_row = ['<b>RUT</b>', '<b>DV</b>', '<b>COD DEUDA</b>', '<b>TIPO DEUDA</b>',
@@ -103,12 +113,12 @@ class wi_inf_conta_castigo extends w_param_informe_helen {
 			$rows = [$header_row];
 			while ($my_row = $db->get_row()) {
 				$rows[] = [$my_row['RUT'], $my_row['DV'], $my_row['COD_DEUDA'], $my_row['COD_TIPO_DEUDA'],
-				           $my_row['SALDO_ANT'], $my_row['SALDO_ANT_PESOS'],
-				           $my_row['ABONO_MORA_CP'], $my_row['ABONO_MORA_CP_PESOS'],
-				           $my_row['SALDO_CUOTA'], $my_row['SALDO_CUOTA_PESOS'],
+				           $to_num($my_row['SALDO_ANT']), $to_num($my_row['SALDO_ANT_PESOS']),
+				           $to_num($my_row['ABONO_MORA_CP']), $to_num($my_row['ABONO_MORA_CP_PESOS']),
+				           $to_num($my_row['SALDO_CUOTA']), $to_num($my_row['SALDO_CUOTA_PESOS']),
 				           $my_row['FECHA_VENCTO_CUOTA'], $my_row['NOM_CARTERA'],
-				           $my_row['PORC'],
-				           $my_row['PORC_INTERNO'], $my_row['PORC_CF'], $my_row['PORC_CU']];
+				           $to_num($my_row['PORC']),
+				           $to_num($my_row['PORC_INTERNO']), $to_num($my_row['PORC_CF']), $to_num($my_row['PORC_CU'])];
 			}
 		}
 

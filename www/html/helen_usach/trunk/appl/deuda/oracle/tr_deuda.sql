@@ -22,7 +22,7 @@ BEGIN
   FROM    tipo_deuda td
   WHERE   td.cod_tipo_deuda = :new.cod_tipo_deuda;
                        
-  -- Se calcula la actualizacion hasta fines aï¿½o, es decir se tratan de cobrar los intereses de todo el aï¿½o
+  -- Se calcula la actualizacion hasta fines año, es decir se tratan de cobrar los intereses de todo el año
   vl_fecha_act := To_Date('31/12/' || To_Char(To_Number(To_Char(:NEW.fecha_inicio_cobro, 'yyyy')) - 1),'dd/mm/yyyy');
 
   SELECT  Nvl(Sum((monto_moneda - Nvl(monto_moneda_rebaja, 0)) * Power(vl_tasa, (vl_fecha_act - fecha_pagare) / 365)), 0)
@@ -53,19 +53,7 @@ BEGIN
   vl_saldo_deuda := Round(vl_monto_pagare + vl_monto_otras_ues - vl_monto_abono - vl_monto_dscto, 4);
 
 
-  IF vl_saldo_deuda <= 0 THEN
-         :new.monto_inicio_cobro := 0;
-      ELSE
-         :new.monto_inicio_cobro := vl_saldo_deuda;
-      END IF;
-
-   END IF;
-
-EXCEPTION
-   WHEN NO_DATA_FOUND THEN
-      :new.monto_inicio_cobro := 0;
-   WHEN OTHERS THEN
-      RAISE;
+  :new.monto_inicio_cobro := vl_saldo_deuda;
 
 END;
 

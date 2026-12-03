@@ -5,7 +5,10 @@ require_once ("../../../appl.ini");
 class w_inicio extends w_base {
 	
 	function __construct() {
-		$cod_deudor = $_REQUEST['cod_deudor'];
+		$cod_deudor = session::get('cod_deudor');
+		if (!is_scalar($cod_deudor) || !ctype_digit((string)$cod_deudor) || (int)$cod_deudor <= 0) {
+			header('Location: ../error.php?error=1'); exit;
+		}
 
 
 		$temp = new Template_appl("inicio.htm");
@@ -27,6 +30,7 @@ class w_inicio extends w_base {
 				where DE.COD_DEUDOR = DI.COD_DEUDOR
 				and de.COD_DEUDOR = $cod_deudor
 				and di.cod_direccion = f_get_direccion_deudor (de.COD_DEUDOR, 'P')
+				AND NOT EXISTS   ( SELECT * FROM CRUZADO, DEUDA WHERE CRUZADO.COD_DEUDA = DEUDA.COD_DEUDA AND DEUDA.COD_DEUDOR = DE.COD_DEUDOR)
 				ORDER BY FECHA_DIRECCION DESC";
 				
 		$dw_inicio = new datawindow($sql);

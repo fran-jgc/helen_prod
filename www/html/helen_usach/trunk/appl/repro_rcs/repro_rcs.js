@@ -183,7 +183,7 @@ function repro_rcs(ve_campo) {
 	
 	var vl_ajax = nuevoAjax();
 	
-	vl_ajax.open("GET", "ajax_repro_rcs.php?campo="+ve_campo.id+
+	vl_ajax.open("GET", "ajax_repro_rcs.php?cod_deudor="+encodeURIComponent(document.getElementById('COD_DEUDOR_0').value)+"&campo="+ve_campo.id+
 											"&fecha_repro_rcs="+vl_fecha_repro+
 											"&saldo_capital="+vl_saldo_capital+
 											"&saldo_multa="+vl_saldo_multa+

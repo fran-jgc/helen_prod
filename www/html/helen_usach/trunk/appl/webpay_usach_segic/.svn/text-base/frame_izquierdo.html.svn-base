@@ -1,0 +1,65 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<title>Documento sin t&iacute;tulo</title>
+<link type="text/css" rel="stylesheet" href="estilos.css">
+<link href="style.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="js/jquery-1.2.6.min.js"></script>
+    <script type="text/javascript" src="js/scripts.js"></script>
+</head>
+<body>
+	<ul class="menu">
+	<li><a href="inicio_sesion.php" target="mainFrame" id="inicio_sesion">Iniciar sesión</a>	</li>
+	<li><a href="consulta_deuda.php" target="mainFrame" id="deuda">Consulta deuda</a></li>
+	<li><a href="actualiza_informacion.php" target="mainFrame" id="act_informacion">Actualización de información</a></li>
+	<!-- <li><a href="ingresa_declaracion.php" target="mainFrame" id="decla_jurada">Ingreso Declaración jurada</a></li>-->
+	<li><a href="cupon_pago.php" target="mainFrame" id="cupon_pago_uach">Cupón de pago</a></li>
+	<li><a href="web_pay.php" target="mainFrame" id="pago_internet_uach">Pago internet</a></li>
+	<li>
+		<a href="estatica/informacion.html" target="mainFrame" id="informacion">Información</a>
+		<ul class="submenu">
+			<li>
+				<a href="estatica/informacion.html" target="mainFrame" id="informacion">Información</a>
+			</li>
+			<li>
+				<a target="mainFrame"  href="estatica/quienes-somos.html">Quienes Somos</a>
+			</li>
+			<li>
+				<a  target="mainFrame" href="estatica/leyes.html">Leyes</a>
+			</li>
+			<li>
+				<a target="mainFrame"  href="estatica/fechas.html">Fechas Importantes</a>
+			</li>
+			<li>
+				<a target="mainFrame"  href="estatica/faq.html">Preguntas Frecuentes</a>
+			</li>
+			<li>
+				<a  target="mainFrame" href="estatica/beneficios.html">Beneficios</a>
+			</li>
+			<li>
+				<a  target="mainFrame" href="estatica/perdida.html">Pérdida de Beneficio</a>
+			</li>
+			<li>
+				<a  target="mainFrame" href="estatica/noticias.html">Noticias</a>
+			</li>
+			<li>
+				<a  target="mainFrame" href="estatica/solicitudes.html">Solicitudes Varias</a>
+			</li>
+			<li>
+				<a  target="mainFrame" href="estatica/horarios.html">Horarios de Atención</a>
+			</li>
+		</ul>
+	</li>
+	<li><a href="estatica/glosario.html" target="mainFrame" id="glosario">Glosario</a></li>
+	</ul>
+</body>
+</html>
+
+
+
+
+
+
+
+

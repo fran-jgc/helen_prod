@@ -218,9 +218,18 @@ class wi_carga_otra_ues extends w_input{
 				ORDER BY fecha_pago, cod_item_carga_otra_ues";
 		$res = $db->query($sql);
 
+		// Oracle/OCI8 entrega los NUMBER como string y omite el 0 inicial cuando el valor
+		// esta entre -1 y 1 (ej. 0.2341 -> ".2341"). Se castea a float/int antes de
+		// entregarselo a SimpleXLSXGen para evitarlo.
+		$to_num = function($valor) {
+			return ($valor !== null && $valor !== '' && is_numeric($valor))
+				? ((strpos((string)$valor, '.') !== false) ? (float)$valor : (int)$valor)
+				: $valor;
+		};
+
 		$rows = [['<b>RUT</b>', '<b>ANO_CUOTA</b>', '<b>NRO_CUOTA</b>', '<b>FECHA_PAGO</b>', '<b>MONTO_TOTAL_PESOS</b>', '<b>MONTO_TOTAL_UTM</b>', '<b>COD_DEUDA</b>', '<b>FECHA_VENCTO</b>', '<b>COD_ORIGEN_PAGO</b>', '<b>FECHA_DEPOSITO</b>', '<b>ESTADO</b>']];
 		while ($my_row = $db->get_row()) {
-			$rows[] = [$my_row[0], $my_row[1], $my_row[2], $my_row[3], $my_row[4], $my_row[5], $my_row[6], $my_row[7], $my_row[8], $my_row[9], $my_row[10]];
+			$rows[] = [$my_row[0], $my_row[1], $my_row[2], $my_row[3], $to_num($my_row[4]), $to_num($my_row[5]), $my_row[6], $my_row[7], $my_row[8], $my_row[9], $my_row[10]];
 		}
 
 		if ($db->database_type == "oci") {

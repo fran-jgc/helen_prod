@@ -1,0 +1,104 @@
+'INSERT',
+		240828,
+		'null' 
+		,'1234'
+		,null
+		,'16/01/2020'
+		,'to_date('16/01/2020 19:06:17', 'dd/mm/yyyy hh24:mi:ss')'
+		,null
+		,null
+		,'924317'
+		,null
+		,'0'
+		,400
+		,null
+		,0
+		,'CREDITO INSTITUCIONAL'
+		,'240828'
+'INSERT',
+		240829,
+		'null' 
+		,'1234'
+		,null
+		,'16/01/2020'
+		,null
+		,null
+		,null
+		,'202557'
+		,null
+		,'0'
+		,300
+		,null
+		,0
+		,'CREDITO INSTITUCIONAL'
+		,'240829'
+'INSERT',
+		240831,
+		'null' 
+		,'6623'
+		,null
+		,'16/01/2020'
+		,null
+		,null
+		,null
+		,'1213'
+		,null
+		,'0'
+		,1000
+		,null
+		,6
+		,'CREDITO INSTITUCIONAL'
+		,'240831'
+'INSERT',
+		240831,
+		'null' 
+		,'6623'
+		,null
+		,'16/01/2020'
+		,null
+		,null
+		,null
+		,'1213'
+		,null
+		,'0'
+		,1000
+		,null
+		,6
+		,'CREDITO INSTITUCIONAL'
+		,'240831'
+'INSERT',
+		,
+		'null' 
+		,'6623'
+		,null
+		,'17/01/2020'
+		,null
+		,null
+		,null
+		,'1213'
+		,null
+		,'0'
+		,253909
+		,null
+		,48
+		,'CREDITO INSTITUCIONAL'
+		,''
+'INSERT',241003,'null','1111',null,'21/01/2020',null,null,null,'785894',null,'0',1000,null,0,'CREDITO INSTITUCIONAL','306946'
+'INSERT',241061,'null','1234',null,'22/01/2020',null,null,null,'945928',null,'0',1100,null,0,'CREDITO INSTITUCIONAL','306948'
+'INSERT',241499,'null','123',null,'30/01/2020',null,null,null,'807693',null,'0',1000,null,0,'CREDITO INSTITUCIONAL','306949'
+'INSERT',241500,'null','123',null,'30/01/2020',null,null,null,'109538',null,'0',1000,null,0,'CREDITO INSTITUCIONAL','306950'
+'INSERT',250806,'null','1234',null,'15/05/2020',null,null,null,'110519',null,'0',66944,null,0,'CREDITO INSTITUCIONAL','306984'
+'INSERT',252555,'null','1234',null,'26/05/2020',null,null,null,'333813',null,'0',1000,null,0,'CREDITO INSTITUCIONAL','306986'
+'INSERT',257524,'null','123',null,'23/07/2020',null,null,null,'377798',null,'0',10,null,0,'CREDITO INSTITUCIONAL','306988'
+'INSERT',257944,'null','123',null,'03/08/2020',null,null,null,'100899',null,'0',10,null,0,'CREDITO INSTITUCIONAL','306998'
+'INSERT',257945,'null','123',null,'03/08/2020',null,null,null,'865615',null,'0',11,null,0,'CREDITO INSTITUCIONAL','306999'
+'INSERT',257988,'null','123',null,'04/08/2020',null,null,null,'436682',null,'0',10,null,0,'CREDITO INSTITUCIONAL','307001'
+'INSERT',257989,'null','123',null,'04/08/2020',null,null,null,'922189',null,'0',11,null,0,'CREDITO INSTITUCIONAL','307002'
+'INSERT',257990,'null','123',null,'04/08/2020',null,null,null,'164394',null,'0',13,null,0,'CREDITO INSTITUCIONAL','307003'
+'INSERT',257991,'null','123',null,'04/08/2020',null,null,null,'104825',null,'0',10,null,0,'CREDITO INSTITUCIONAL','307004'
+'INSERT',257993,'null','2345',null,'04/08/2020',null,null,null,'143127',null,'0',10,null,0,'CREDITO INSTITUCIONAL','307005'
+'INSERT',258016,'null','123',null,'04/08/2020',null,null,null,'177544',null,'0',13,null,0,'CREDITO INSTITUCIONAL','307007'
+'INSERT',258040,'null','123',null,'05/08/2020',null,null,null,'444758',null,'0',10,null,0,'CREDITO INSTITUCIONAL','307008'
+'INSERT',258911,'null','1234',null,'24/08/2020',null,null,null,'173348',null,'0',5,null,0,'CREDITO INSTITUCIONAL','307030'
+'INSERT',259053,'null','2345',null,'25/08/2020',null,null,null,'966087',null,'0',10,null,0,'CREDITO INSTITUCIONAL','307048'
+'INSERT',264233,'null','8368',null,'09/11/2020',null,null,null,'015349',null,'0',5,null,0,'CREDITO INSTITUCIONAL','924862'

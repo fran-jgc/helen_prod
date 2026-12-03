@@ -1,0 +1,129 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>Bienvenidos Administraci&oacute;n de Fondos de Cr&eacute;dito Universitario</title>
+<script charset="utf-8" src="{K_ROOT_URL}../../commonlib_seven/trunk/script_js/edit_filter.js" type="text/javascript"></script>
+<script charset="utf-8" src="{K_ROOT_URL}../../commonlib_seven/trunk/script_js/general.js" type="text/javascript"></script>
+<script charset="utf-8" src="web_pay.js" type="text/javascript"></script>
+
+ 
+<link type="text/css" rel="stylesheet" href="estilos.css">
+<link href="style_web_pay_usach.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div class="container">
+				<h3>Pago internet</h3>						
+				<div class="sesion">
+								<a href="cambio_clave.php">Cambio de clave</a>&nbsp;&nbsp;&nbsp;
+								<a href="cerrar_sesion.php">Cerrar sesión</a>&nbsp;&nbsp;&nbsp;
+					</div>
+
+
+				<table width="1000" border="0" align="left" cellpadding="4" cellspacing="1" class="tabla_deuda ">
+					<tr>
+						<td bgcolor="#F3F3F3" align="left" width="15%">RUT:</td>
+						<td bgcolor="#FFFFFF" class="deuda_resultado" width="25%">{RUT} - {DIG_VERIF}</td>
+						<td bgcolor="#F3F3F3" align="left" width="15%">Nombre:</td>
+						<td bgcolor="#FFFFFF" class="deuda_resultado" width="45%">{NOMBRE}</td>
+					</tr>
+					<tr>
+						<td bgcolor="#F3F3F3" class="tablas" align="left">Direcci&oacute;n Particular:</td>
+						<td bgcolor="#FFFFFF" class="deuda_resultado" align="left" colspan="3">{DIRECCION}</td>
+					</tr>
+					<tr>
+						<td bgcolor="#F3F3F3" class="tablas" align="left">Fono Particular:</td>
+						<td bgcolor="#FFFFFF" class="deuda_resultado" align="left">{FONO_PARTICULAR}</td>
+						<td bgcolor="#F3F3F3" class="tablas" align="left">E-mail Particular:</td>
+						<td bgcolor="#FFFFFF" class="deuda_resultado"  align="left">{EMAIL_PARTICULAR}</td>
+					</tr>
+				</table>
+
+				<table align="left" cellpadding="4" cellspacing="1" class="tabla_deuda tabla_dos" >
+<thead>
+					<tr valign="middle" bgcolor="#F3F3F3" align="center">
+						<td width="12%">N&deg; Deuda</td>
+						<td width="14%">Tipo deuda</td>
+						<td width="30%">Estado</td>
+						<td width="12%">Fecha Inicio</td>
+						<td width="15%">Saldo UTM</td>
+						<td width="15%">Saldo pesos</td>
+					</tr>
+</thead>
+					<!-- startBlock(deuda) -->
+<tbody>
+					<tr valign="middle" bgcolor="#FFFFFF" class="deuda_resultado">
+						<td align="center">{LINK_DEUDA}</td>
+						<td align="left">{COD_TIPO_DEUDA}</td>
+						<td align="left">{NOM_ESTADO_DEUDA}</td>
+						<td align="center">{FECHA_INICIO_COBRO}</td>
+						<td align="right">{SALDO}</td>
+						<td align="right">{SALDO_PESOS}</td>
+					</tr>
+</tbody>
+					<!-- endBlock(deuda) -->
+				</table>
+
+				<h4 id="td_titulo_parcial" style="display:none">Parcialidad</h4>
+	
+	
+				<table style="display:none" width="100%" align="left" cellpadding="4" cellspacing="1" class="tabla_deuda tabla_dos"  id="TABLE_PARCIALIDAD_TITULOS">
+					<thead>
+						<tr valign="middle" bgcolor="#F3F3F3" align="center">
+							<td width="10%" align="center"><b>Pagar</b></td>
+							<td width="15%" align="center"><b>Nro. Cuota</b></td>
+							<td width="20%" align="center"><b>Año Cuota</b></td>
+							<td width="20%" align="center"><b>Fecha Vencto</b></td>
+							<td width="20%" align="center"><b>Monto UTM</b></td>
+							<td width="15%" align="center"><b>Monto Pesos</b></td>
+						</tr>
+					</thead>
+				</table>
+				<table style="display:none" width="100%" align="left" cellpadding="4" cellspacing="1" class="tabla_deuda tabla_dos"  id="TABLE_PARCIALIDAD_ITEM">
+					<tbody>
+					</tbody>
+				</table>
+
+				
+				<table width="100%" border="0" rules="none" align="center">
+					<tr>	
+						<td id="input_monto_abono" style="display:none" align="left" class="parrafosbold" colspan="2">
+							Monto a Pagar:&nbsp;&nbsp;&nbsp;{ABONO_SUB_BOLETA}
+						</td>
+					</tr>
+			
+					<tr>
+						<td>
+							<form name="form1" method="post" action="pago_online.php">
+								<table width="100%" border="0" rules="none" align="center">
+									<tr style="display:none">						
+										<td>{CB_COD_PLAN_PAGO_H}</td>
+										<td>{CB_MONTO_PESOS_BOLETA_H}</td>
+									</tr>
+									<tr>
+										<td width="20%">
+											<input name="parcialidad_pagar" id="parcialidad_pagar" style="display:none" onclick="if(!valida_monto_abono())return false;" value="Continuar" class="boton" type="submit">&nbsp;&nbsp;&nbsp;
+			    							<input name="parcialidad_limpiar" id="parcialidad_limpiar" style="display:none" onclick="limpiar_total_pago();" value="limpiar" class="boton" type="button">
+										</td>
+										<td width="80%">&nbsp;
+										</td>
+									</tr>
+								</table>
+							</form>
+						</td>
+					</tr>
+				</table>
+		
+				<table width="1000">
+					<tr>						
+						<td>&nbsp;</td>
+					</tr>
+					<tr>
+						<td align="right">
+							<a class="subir" href="javascript:window.scroll(0,0)">Subir</a>
+						</td>								
+					</tr>							
+				</table>	
+</div>
+</body>
+</html>

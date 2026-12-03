@@ -12,6 +12,8 @@ class wo_repro_rcs_base extends w_output {
         // formato
         $this->dw->add_control(new static_num('RUT'));
         $this->dw->add_control(new static_num('MONTO_PAGO_INICIAL',4));
+        $this->dw->add_control(new static_text('ABONO_CUOTA_CERO'));
+        $this->dw->add_control(new static_text('EMAIL_VIGENTE'));
         $this->dw->add_control(new static_num('MONTO_A_REPROGRAMAR',4));
         $this->dw->add_control(new static_num('MONTO_CUOTA',4));
         
@@ -25,6 +27,7 @@ class wo_repro_rcs_base extends w_output {
         $RUT = new header_rut('RUT', 'D', 'Rut');
         $NOMBRE = new header_text('NOMBRE', 'NOMBRE', 'Nombre');
         $MONTO_PAGO_INICIAL = new header_num('MONTO_PAGO_INICIAL', 'MONTO_PAGO_INICIAL', 'Monto Ini UTM');
+        $ABONO_CUOTA_CERO = new header_text('ABONO_CUOTA_CERO', 'ABONO_CUOTA_CERO', 'Abono cuota 0');
         $MONTO_A_REPROGRAMAR = new header_num('MONTO_A_REPROGRAMAR', 'MONTO_A_REPROGRAMAR', 'Monto Repro UTM');
         $CANT_CUOTA = new header_num('CANT_CUOTA', 'CANT_CUOTA', 'Cant Cuota');
         $MONTO_CUOTA = new header_num('MONTO_CUOTA', 'MONTO_CUOTA', 'Monto Cuota UTM');
@@ -36,9 +39,11 @@ class wo_repro_rcs_base extends w_output {
         $this->add_header($RUT);
         $this->add_header($NOMBRE);
         $this->add_header($MONTO_PAGO_INICIAL);
+        $this->add_header($ABONO_CUOTA_CERO);
         $this->add_header($MONTO_A_REPROGRAMAR);
         $this->add_header($CANT_CUOTA);
         $this->add_header($MONTO_CUOTA);
+        $this->add_header(new header_text('EMAIL_VIGENTE', 'EMAIL_VIGENTE', 'Correo vigente'));
         $NOM_ESTADO_REPRO->valor_filtro = self::K_Emitida;
         $this->make_filtros();
     }

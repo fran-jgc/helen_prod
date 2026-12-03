@@ -1,5 +1,14 @@
 <?php
 require_once(dirname(__FILE__)."/../../../../commonlib_seven/trunk/php/auto_load.php");
+require_once(dirname(__FILE__).'/../../appl.ini');
+header('Cache-Control: no-store');
+// CRI_LOCAL_GUARDADO_AJAX_V1_BEGIN
+if (defined('K_CRI_GUARDADO_LOCAL_DEV') && K_CRI_GUARDADO_LOCAL_DEV === true) {
+    require(dirname(__FILE__).'/local_dev/ajax_calculo_local.php');
+    exit;
+}
+// CRI_LOCAL_GUARDADO_AJAX_V1_END
+
 
 $db = new database(K_TIPO_BD, K_SERVER, K_BD, K_USER, K_PASS);
 

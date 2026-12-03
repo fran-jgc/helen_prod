@@ -363,31 +363,25 @@ class wi_repro_rcs_base extends w_input
         }else
             return false;
     }
-	function print_record() {
-		$db = new database(K_TIPO_BD, K_SERVER, K_BD, K_USER, K_PASS);
-		$sql = "SELECT NRO_REPRO_RCS FROM REPRO_RCS WHERE COD_REPRO_RCS = ".$this->get_key();
-		$result = $db->build_results($sql);
-		$NRO_REPRO_RCS = $result[0]['NRO_REPRO_RCS'];
-		
-		$tipo = $_POST['wi_hidden'];
-		
-		if($tipo == "PAGARE"){
-			//$url = "http://192.168.2.104:8074/ecastillo/simulacion_rcs_seven/simulacion_RCS/trunk/appl/40_finaliza/class_print_pagare.php?cod_repro=$NRO_REPRO_RCS";
-			$url = "https://fscu.helen.cl/simulacion_rcs_seven/trunk/appl/40_finaliza/class_print_pagare.php?cod_repro=$NRO_REPRO_RCS";
+    function print_record() {
+        if (!defined('K_CRI_DOCUMENTOS_LOCALES_DEV') || K_CRI_DOCUMENTOS_LOCALES_DEV !== true ||
+            rtrim(str_replace('\\','/',K_ROOT_DIR),'/') !== '/var/www/html/helen_usach/trunk' ||
+            K_CLIENTE !== 'USACH' || K_TIPO_BD !== 'oci') {
+            throw new RuntimeException('Impresion local no habilitada. No se utiliza el servidor externo.');
+        }
+        $tipo = isset($_POST['wi_hidden']) && is_string($_POST['wi_hidden']) ? $_POST['wi_hidden'] : '';
+        $id = (string)$this->get_key();
+        if (!in_array($tipo,array('PAGARE','SOLICITUD'),true) || !preg_match('/^[1-9][0-9]{0,9}$/D',$id) ||
+            !session::is_set('COD_USUARIO') || !session::get('COD_USUARIO')) {
+            throw new RuntimeException('Abra un registro y seleccione el tipo de documento.');
+        }
+        session::set('CRI_LOCAL_IMPRESION',array('id'=>$id,'tipo'=>$tipo,
+            'usuario'=>session::get('COD_USUARIO'),'vence'=>time()+300));
+        $url=K_ROOT_URL.'appl/repro_rcs/local_dev/documento.php?cod_repro='.$id.'&tipo='.$tipo;
+        print '<script type="text/javascript">window.open('.json_encode($url).',"_blank");</script>';
+        $this->_load_record();
+    }
 
-			print '<script type="text/javascript">
-          				window.open("'.$url.'","_blank");
-				   </script>';
-		}
-		else if($tipo == "SOLICITUD"){
-			//$url = "http://192.168.2.104:8074/ecastillo/simulacion_rcs_seven/simulacion_RCS/trunk/appl/40_finaliza/class_print_solicitud.php?cod_repro=".$NRO_REPRO_RCS."&K_CLIENTE=".K_CLIENTE;
-			$url = "https://fscu.helen.cl/simulacion_rcs_seven/trunk/appl/40_finaliza/class_print_solicitud.php?cod_repro=".$NRO_REPRO_RCS."&K_CLIENTE=".K_CLIENTE;
-			print '<script type="text/javascript">
-						window.open("'.$url.'","_blank");
-				   </script>';
-		}
-		$this->_load_record();
-	}
 }
 class print_repro_rcs_base extends reporte {
 	var $cod_repro;

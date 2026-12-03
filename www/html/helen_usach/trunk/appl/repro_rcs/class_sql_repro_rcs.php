@@ -125,6 +125,24 @@ class sql_repro_rcs_base extends sql_tabla
 									,D.DIG_VERIF
 									,D.NOMBRE|| ' ' || D.APELLIDO_PATERNO|| ' ' || D.APELLIDO_MATERNO NOMBRE
 									,ROUND(R.MONTO_PAGO_INICIAL,4) MONTO_PAGO_INICIAL
+									,(
+									    SELECT CASE
+									        WHEN COALESCE(SUM(COALESCE(A.MONTO_CAPITAL, 0) + COALESCE(A.MONTO_INTERES, 0)), 0) <= 0 THEN 'No'
+									        WHEN SUM(COALESCE(A.MONTO_CAPITAL, 0) + COALESCE(A.MONTO_INTERES, 0))
+									             >= MAX(COALESCE(PP.MONTO_CAPITAL, 0) + COALESCE(PP.MONTO_INTERES, 0)) THEN 'Sí'
+									        ELSE 'Parcial'
+									    END
+									    FROM PLAN_PAGO PP
+									    JOIN ABONO A ON A.COD_PLAN_PAGO = PP.COD_PLAN_PAGO
+									                AND A.COD_DEUDA = PP.COD_DEUDA
+									    WHERE PP.COD_DEUDA = R.COD_DEUDA_RCS
+									      AND PP.NRO_CUOTA = 0
+									      AND A.COD_ESTADO_PAGO = 1
+									) ABONO_CUOTA_CERO
+									, (SELECT TRIM(DIR.EMAIL)
+									   FROM DIRECCION DIR
+									   WHERE DIR.COD_DEUDOR = R.COD_DEUDOR
+									     AND DIR.COD_DIRECCION = f_get_direccion_deudor(R.COD_DEUDOR, 'P')) EMAIL_VIGENTE
 									,ROUND(R.MONTO_A_REPROGRAMAR,4) MONTO_A_REPROGRAMAR
 									,R.CANT_CUOTA
 									,ROUND(R.MONTO_CUOTA,4) MONTO_CUOTA
@@ -145,6 +163,24 @@ class sql_repro_rcs_base extends sql_tabla
 									,D.DIG_VERIF
 									,D.NOMBRE+ ' ' + D.APELLIDO_PATERNO+ ' ' + D.APELLIDO_MATERNO NOMBRE
 									,ROUND(R.MONTO_PAGO_INICIAL,4) MONTO_PAGO_INICIAL
+									,(
+									    SELECT CASE
+									        WHEN COALESCE(SUM(COALESCE(A.MONTO_CAPITAL, 0) + COALESCE(A.MONTO_INTERES, 0)), 0) <= 0 THEN 'No'
+									        WHEN SUM(COALESCE(A.MONTO_CAPITAL, 0) + COALESCE(A.MONTO_INTERES, 0))
+									             >= MAX(COALESCE(PP.MONTO_CAPITAL, 0) + COALESCE(PP.MONTO_INTERES, 0)) THEN 'Sí'
+									        ELSE 'Parcial'
+									    END
+									    FROM PLAN_PAGO PP
+									    JOIN ABONO A ON A.COD_PLAN_PAGO = PP.COD_PLAN_PAGO
+									                AND A.COD_DEUDA = PP.COD_DEUDA
+									    WHERE PP.COD_DEUDA = R.COD_DEUDA_RCS
+									      AND PP.NRO_CUOTA = 0
+									      AND A.COD_ESTADO_PAGO = 1
+									) ABONO_CUOTA_CERO
+									, (SELECT TRIM(DIR.EMAIL)
+									   FROM DIRECCION DIR
+									   WHERE DIR.COD_DEUDOR = R.COD_DEUDOR
+									     AND DIR.COD_DIRECCION = dbo.f_get_direccion_deudor(R.COD_DEUDOR, 'P')) EMAIL_VIGENTE
 									,ROUND(R.MONTO_A_REPROGRAMAR,4) MONTO_A_REPROGRAMAR
 									,R.CANT_CUOTA
 									,ROUND(R.MONTO_CUOTA,4) MONTO_CUOTA

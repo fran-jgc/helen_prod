@@ -299,9 +299,18 @@ class wi_rendicion_ley extends w_input{
 			$sql = sql_rendicion_ley::get_sql('PRINT_RECORD', $cod_rendicion, $cod_universidad);
 			$res = $db->query($sql);
 
+			// Oracle/OCI8 entrega los NUMBER como string y omite el 0 inicial cuando el valor
+			// esta entre -1 y 1 (ej. 0.2341 -> ".2341"). Se castea a float/int antes de
+			// entregarselo a SimpleXLSXGen para evitarlo.
+			$to_num = function($valor) {
+				return ($valor !== null && $valor !== '' && is_numeric($valor))
+					? ((strpos((string)$valor, '.') !== false) ? (float)$valor : (int)$valor)
+					: $valor;
+			};
+
 			$rows = [['<b>Tipo Dato</b>', '<b>Rut</b>', '<b>Dig Verif</b>', '<b>Origen Pago</b>', '<b>Año Cobro</b>', '<b>N° Cuota</b>', '<b>Monto Cuota</b>', '<b>Fecha Pago</b>', '<b>Total UTM Abono</b>', '<b>Total Pesos Abono</b>', '<b>% Universidad</b>', '<b>Total UTM Rendido</b>', '<b>Total Pesos Rendido</b>', '<b>Tipo Deuda</b>']];
 			while ($my_row = $db->get_row()) {
-				$rows[] = [$my_row['TIPO_DATO'], $my_row['RUT'], $my_row['DIG_VERIF'], $my_row['NOM_ORIGEN_PAGO'], $my_row['ANO_COBRO'], $my_row['NRO_CUOTA'], $my_row['MONTO_CUOTA'], $my_row['FECHA_PAGO'], $my_row['TOTAL_UTM'], $my_row['TOTAL_PESOS'], $my_row['PORC'], $my_row['MONTO_RENDIDO_MONEDA'], $my_row['MONTO_RENDIDO_PESOS'], $my_row['COD_TIPO_DEUDA']];
+				$rows[] = [$my_row['TIPO_DATO'], $my_row['RUT'], $my_row['DIG_VERIF'], $my_row['NOM_ORIGEN_PAGO'], $my_row['ANO_COBRO'], $my_row['NRO_CUOTA'], $to_num($my_row['MONTO_CUOTA']), $my_row['FECHA_PAGO'], $to_num($my_row['TOTAL_UTM']), $to_num($my_row['TOTAL_PESOS']), $to_num($my_row['PORC']), $to_num($my_row['MONTO_RENDIDO_MONEDA']), $to_num($my_row['MONTO_RENDIDO_PESOS']), $my_row['COD_TIPO_DEUDA']];
 			}
 
 			if ($db->database_type == "oci") {

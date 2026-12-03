@@ -147,8 +147,8 @@ class wp_carga_pagare extends w_proceso{
 		                ,'N'
 		                ,$this->fecha_carga";
       			
-				echo $param;
-				echo '<br>';
+				//echo $param;
+				//echo '<br>';
 	    		if (!$db->EXECUTE_SP($sp, $param)){
 	    			$error = true;
 					$db->ROLLBACK_TRANSACTION();

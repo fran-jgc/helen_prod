@@ -1,0 +1,134 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+	<title>Bienvenidos Administraci&oacute;n de Fondos de Cr&eacute;dito Universitario</title> <link type="text/css" rel="stylesheet" href="estilos.css">
+	<link href="style_web_pay_usach.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<!--DIV CONTENEDOR TABLA DE CONTENIDOS-->
+<div id="contenedor">
+	<table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
+		<tr>
+			<td>&nbsp;</td>
+		</tr>
+		<tr valign="top">
+			<td valign="top" bgcolor="#FFFFFF">
+				<!--DIV CONTENIDOS-->
+				<div id="contenidos" class="container">					<h3>Cupón de pago</h3>
+
+							<div class="sesion">				<a href="cambio_clave.php">Cambio de clave</a>							<a href="cerrar_sesion.php">Cerrar sesión</a>			</div>					<h4>DEUDOR</h4>
+			
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td>
+				<table width="900" border="0" align="left" cellpadding="4" cellspacing="1" class="tabla_deuda">
+					<tr valign="middle" align="left">
+						<td width="15%" bgcolor="#F3F3F3" >
+							<div>RUT:</div>
+						</td>
+						<td width="75%" bgcolor="#FFFFFF">
+							<div class="deuda_resultado">{RUT}-{DIG_VERIF}</div>
+						</td>
+					</tr>
+					<tr valign="middle">
+						<td bgcolor="#F3F3F3" >
+							<div>Nombre:</div>
+						</td>
+						<td bgcolor="#FFFFFF">
+							<div class="deuda_resultado">{NOMBRE}</div>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td>&nbsp;</td>
+		<tr>
+			<td>
+			<h4>DETALLE CUOTAS</h4>
+				<table width="900" border="0" align="left" cellpadding="5" cellspacing="1" class="tabla_deuda"><thead>
+					<tr valign="middle" bgcolor="#F3F3F3">
+						<td width="10%">
+							<div align="center">N&ordm; Deuda</div>
+						</td>
+						<td width="10%">
+							<div align="center">Tipo deuda</div>
+						</td>
+						<td width="10%">
+							<div align="center">N&ordm; Cuota</div>
+						</td>
+						<td width="10%">
+							<div align="center">A&ntilde;o</div>
+						</td>
+						<td width="14%">
+							<div align="center">Fecha Vence</div>
+						</td>
+						<td width="13%">
+							<div align="center">Saldo</div>
+						</td>
+						<td width="13%">
+							<div align="center">Saldo pesos</div>
+						</td>
+						<td width="10%">
+							<div align="center">Estado</div>
+						</td>
+						<td width="10%">
+							<div align="center">Boleta Pago</div>
+						</td>
+					</tr></thead><tbody>
+					<!-- startBlock(detalle_cuotas) -->
+					<tr valign="middle" bgcolor="#FFFFFF" align="center">
+						<td>
+							<div class="deuda_resultado">{COD_DEUDA}</div>
+						</td>
+						<td>
+							<div class="deuda_resultado">{COD_TIPO_DEUDA}</div>
+						</td>
+						<td>
+							<div class="deuda_resultado">{NRO_CUOTA}</div>
+						</td>
+						<td>
+							<div class="deuda_resultado">{ANO_COBRO}</div>
+						</td>
+						<td>
+							<div class="deuda_resultado">{FECHA_VENCTO}</div>
+						</td>
+						<td>
+							<div class="deuda_resultado" align="right">{SALDO}</div>
+						</td>
+						<td>
+							<div class="deuda_resultado" align="right">{SALDO_PESOS}</div>
+						</td>
+						<td>
+							<div class="deuda_resultado">{NOM_ESTADO_PLAN_PAGO}</div>
+						</td>
+						<td>
+							<div class="deuda_resultado" align="center">{IMPRIMIR}</div>
+						</td>
+					</tr>							</tbody>
+					<!-- endBlock(detalle_cuotas) -->							
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td>
+				<table width="1000">
+					<tr>
+						<td align="right">
+							<div id="subir" style="padding-right:10em;">
+								<div>
+									<a class="subir" href="javascript:window.scroll(0,0)">Subir</a>											
+								</div>
+							</div>
+						</td>								
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+</div>
+</body>
+</html>

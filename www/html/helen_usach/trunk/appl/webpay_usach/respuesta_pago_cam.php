@@ -259,7 +259,7 @@ else if($estado_transaccion == 0){
 			    $email->Port            = 465;
 			    $email->SMTPSecure      = "ssl";
 	            $email->Username        = "1e4763894d83aacd8a7f";
-	            $email->Password        = "YHwdcuxGe9Z8y6hObfln";
+	            $email->Password        = "kvpzukmmmsjgjpfc";
                 $email->Timeout         = 30;
 
 				$email->From            = $mail_from;

@@ -211,9 +211,18 @@ class wi_carga_tgr extends w_input{
 				ORDER BY fecha_pago, cod_item_carga_tgr";
 		$res = $db->query($sql);
 
+		// Oracle/OCI8 entrega los NUMBER como string y omite el 0 inicial cuando el valor
+		// esta entre -1 y 1 (ej. 0.2341 -> ".2341"). Se castea a float/int antes de
+		// entregarselo a SimpleXLSXGen para evitarlo.
+		$to_num = function($valor) {
+			return ($valor !== null && $valor !== '' && is_numeric($valor))
+				? ((strpos((string)$valor, '.') !== false) ? (float)$valor : (int)$valor)
+				: $valor;
+		};
+
 		$rows = [['<b>RUT</b>', '<b>DIG_VERIF</b>', '<b>FOLIO</b>', '<b>MONTO_DEUDA_UTM</b>', '<b>MONTO_RETENIDO_UTM</b>', '<b>MONTO_PESOS</b>', '<b>FECHA_PAGO</b>', '<b>ESTADO</b>']];
 		while ($my_row = $db->get_row()) {
-			$rows[] = [$my_row[0], $my_row[1], $my_row[2], $my_row[3], $my_row[4], $my_row[5], $my_row[6], $my_row[7]];
+			$rows[] = [$my_row[0], $my_row[1], $my_row[2], $to_num($my_row[3]), $to_num($my_row[4]), $to_num($my_row[5]), $my_row[6], $my_row[7]];
 		}
 
 		if ($db->database_type == "oci") {

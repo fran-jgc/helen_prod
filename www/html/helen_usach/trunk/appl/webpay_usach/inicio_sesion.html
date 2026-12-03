@@ -607,6 +607,13 @@
                     Fecha actual: {FECHA_ACTUAL}
                 </p>
 
+                <p> 
+                <!-- INICIO DEL MENSAJE A LA COMUNIDAD  EN CASO DE...-->
+				<center><a href="#" onclick="abrirPopup(); return false;" class="text-danger text-decoration-none"><h3 style="color:red"><b>MENSAJE A LA COMUNIDAD DE EX ALUMNOS</b></h3></a></center>
+			    <!-- FIN DEL MENSAJE A LA COMUNIDAD  EN CASO DE... --> 
+                </p>
+
+
                 <section class="acceso-panel"
                          aria-labelledby="titulo-acceso">
 
@@ -724,6 +731,19 @@
                 campoClave.type = this.checked ? 'text' : 'password';
             }
         );
+        /* MENSAJE A LA COMUNIDAD CUANDO PASE ALGUNA COSA */
+        /* Popup automático al cargar el sitio */
+        function abrirPopup() {
+            window.open(
+                'mensaje.jpg',
+                'popupMensaje',
+                'width=600,height=600,top=100,left=600,toolbar=no,location=no,menubar=no,scrollbars=yes,resizable=yes'
+        );
+        }
+        window.onload = function () {
+            abrirPopup();
+        };
+        /* FIN DEL MENSAJE A LA COMUNIDAD CUANDO PASE ALGUNA COSA, COMENTAR LAS FUNCIONES DE POP UP */
     </script>
 </body>
 </html>

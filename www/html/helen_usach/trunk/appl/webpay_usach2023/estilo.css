@@ -1,0 +1,55 @@
+*								{font-family:sans-serif; font-size:.95rem; font-weight:500;}
+BODY						{margin:0; background:#E5E5E5;}
+UL							{padding:16px; margin-top:-24px;}
+LI							{margin-bottom:8px;}
+A								{color:#00a499;}
+
+.lgn_box				{box-sizing:border-box; max-width:300px; margin-top:10px; margin-bottom:10px; padding:10px; border:solid 1px #c0c0c0; border-radius:5px; display:inline-block;}
+.lgn_usr				{width:80%; margin:4px; padding:6px; padding-left:28px; border:solid 1px #c0c0c0; border-radius:5px; font-size:1.2rem; color:#202020; background-image:url(img/ico_user.png); background-repeat:no-repeat; background-position:4px center;}
+.lgn_key				{width:80%; margin:4px; padding:6px; padding-left:28px; border:solid 1px #c0c0c0; border-radius:5px; font-size:1.2rem; color:#202020; background-image:url(img/ico_key.png);  background-repeat:no-repeat; background-position:4px center;}
+.lgn_btn				{width:90px; padding:2px; margin:4px; background:#d0d0d0; border-radius:4px; box-shadow: 3px 3px 10px #888;	display:inline-block; cursor:pointer; transition:all 0.2s ease; cursor:pointer; font-size:8pt; font-weight:bold; color:#202020; text-align:center; vertical-align:middle;}
+
+.box_main				{box-sizing:border-box; max-width:800px; min-height:94vh; padding:10px; padding-left:40px; padding-right:40px; border:0; border-radius:10px;}
+.box_cab				{margin:0; padding:20px; border-radius:8px; background:#00a499; display:flex; justify-content:space-between; flex-wrap:wrap;}
+.box_cab div:nth-child(1){width:140px; text-align:left;}
+.box_cab div:nth-child(2){width:220px; align-self:center;}
+
+.box_msg				{margin-top:10px; margin-bottom:10px; padding:10px; border:solid 1px #c0c0c0; border-radius:5px;}
+.box_nor				{margin-bottom:20px; padding:30px; border-radius:8px; background:#fff; box-shadow:0px 2px 4px 0px rgba(0,0,0,0.1); text-align:justify; line-height:1.5rem;}
+.box_nor_ora		{margin-bottom:20px; padding:30px; border-top:solid 8px #00a499; border-radius:8px; background:#fff; box-shadow:0px 2px 4px 0px rgba(0,0,0,0.1); text-align:justify; line-height:1.5rem;}
+.box_nor_gre		{margin-bottom:20px; padding:30px; border-top:solid 8px #006822; border-radius:8px; background:#fff; box-shadow:0px 2px 4px 0px rgba(0,0,0,0.1); text-align:justify; line-height:1.5rem;}
+.box_nor_red		{margin-bottom:20px; padding:30px; border-top:solid 8px #AD1414; border-radius:8px; background:#fff; box-shadow:0px 2px 4px 0px rgba(0,0,0,0.1); text-align:justify; line-height:1.5rem;}
+.box_nor_blu		{margin-bottom:20px; padding:30px; border-top:solid 8px #1A447A; border-radius:8px; background:linear-gradient(to bottom, #F0F0F0 50%, #DFDFDF 90%); box-shadow:0px 2px 4px 0px rgba(0,0,0,0.1); text-align:justify; line-height:1.5rem;}
+.box_nav				{margin-bottom:20px; padding:8px; border-radius:8px; background:#fff; box-shadow:0px 2px 4px 0px rgba(0,0,0,0.1); text-align:right;}
+
+.bg1						{background:linear-gradient(30deg, #fcfcfc 0%, #fff 100%);}
+.bg2						{background:linear-gradient(75deg, #F2B54A 0%, #F4AC48 30%, #EE9738 70%, #EE9738 100%);}
+
+H1							{margin:0; padding:0; font-size:.9rem; font-weight:700; color:#222; border-bottom:solid 1px #c0c0c0; text-transform:uppercase;}
+H2							{padding-top:10px; border-top:solid 1px #c0c0c0; font-size:1.1em; font-weight:700; color:#ea7600; text-transform:uppercase; text-align:center;}
+H3							{padding-bottom:10px; border-bottom:solid 1px #c0c0c0; font-size:1.1em; font-weight:700; color:#ea7600; text-transform:uppercase; text-align:center;}
+.txt_tit				{color:#151515; font-size:1.1rem; font-weight:700;}
+.txt_sub				{color:#1A447A; font-size: .8rem; font-weight:700;}
+.txt_min				{color:#5C7380; font-size: .8rem; font-weight:700;}
+.txt_ok					{color:#006822;}
+.txt_err				{color:#AD1414;}
+.txt_inf				{color:#EC8327;}
+
+.r							{text-align:left;}
+.c							{text-align:center;}
+.r							{text-align:right;}
+.j							{text-align:justify;}
+
+.blink					{animation:blink_ani 500ms steps(44) infinite normal;}
+
+.btn_nor{
+  width:110px; margin:4px; padding:4px; background:#d0d0d0; border-radius:4px; box-shadow:3px 3px 10px #888;
+	display:inline-block; cursor:pointer; transition:all 0.2s ease; cursor:pointer;
+  font-size:8pt; font-weight:bold; color:#202020; text-align:center; vertical-align:middle; text-transform:uppercase; line-height:1rem;
+}
+.btn_nor:hover{
+  background:#00a499; color:#fff; box-shadow: 1px 1px 5px #888;
+}
+@keyframes blink_ani{
+  from{filter:opacity(1);} to{filter:opacity(0);}
+}

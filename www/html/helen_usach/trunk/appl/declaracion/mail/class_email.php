@@ -30,7 +30,7 @@ require_once("class_PHPMailer.php");
             $mail->Port = 465;
             $mail->SMTPSecure = 'ssl';
             $mail->Username = "agfcu@usach.cl";
-            $mail->Password = "airulamfuybsqcpe"; 
+            $mail->Password = "kvpzukmmmsjgjpfc"; 
             $mail->Timeout= 30;
 		    
 		    

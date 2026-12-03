@@ -1,0 +1,97 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"/>
+	<title>WEBPAY</title>
+	<script src="Scripts/AC_RunActiveContent.js" type="text/javascript"></script>
+	<link href="style_web_pay_usach.css" rel="stylesheet" type="text/css"></link>
+	<script charset="iso-8859-1" src="{K_ROOT_URL}../../commonlib_seven/trunk/script_js/edit_filter.js" type="text/javascript"></script>
+	<script language="javascript">
+		function isNumberKey(evt){
+			/*
+			var charCode = (evt.which) ? evt.which : event.keyCode
+			if (charCode > 31 && (charCode < 48 || charCode > 57))
+				return false;
+			return true;
+			*/
+		}
+	</script>
+</head>
+<body><br />
+	<table width="80%" border="0" align="center">
+		<tr>
+			<td width="15%">
+			</td>
+			<td width="40%">
+				
+			</td>
+			<td width="50%">
+				<table border="0" align="center">
+					<tr>
+						<td align="left">Fecha Actual: {FECHA_ACTUAL}</td>
+					</tr>
+				</table>
+				<br>
+				<br>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="2">
+				<form action="" method="post">
+					<br>
+					<br>
+					<table width="95%" align="center">
+						<tr class="camp_sesion">
+							<td colspan="3" height="26">Iniciar Sesion</td>
+						</tr>
+						<tr class="titulo_2_tabla_left" style="width: 982px">
+							<td width="20%" height="26" bgcolor="#F3F3F3">RUT:</td>
+							<td width="10%">{RUT}</td>
+							<td width="70%" class="glosa_ayuda">(sin puntos, sin digito verificador)<br><font color="#A04514">Ejemplo: 7365895</font></td>
+						</tr>
+						<tr class="titulo_2_tabla_left">
+							<td bgcolor="#F3F3F3">Contrase&ntilde;a:</td>
+							<td>{CLAVE}</td>
+							<td class="glosa_ayuda">Fecha de Nacimiento (dd/mm/aaaa)<br><font color="#A04514">Ejemplo: 01/12/2013</font></td>
+						</tr>
+						<tr>
+							<td></td>
+							<td align="center">
+								<input type="submit" name="b_ingresar" id="b_ingresar" value="Ingresar" class="button" />
+							</td>							
+						</tr>
+					</table>
+				</form>
+			</td>
+		</tr>
+		<tr>
+			<td>
+			</td>
+		</tr>
+	</table>
+	<table width="80%" align="center" class="tabla_deuda">
+		<tr class="deuda_resultado">
+			<td bgcolor="#F3F3F3"><blockquote>
+			  <p><u class="sub_tit_superior">INFORMACI&Oacute;N&nbsp;GENERAL</u><br /> 
+			    <br />
+			    <span class="glosa_ayuda">Horario de atenci&oacute;n personalizada de&nbsp;<strong><span lang="es" xml:lang="es">&nbsp;</span></strong><span lang="es" xml:lang="es">&nbsp;lunes a jueves  de 9:00 a 17:45 y viernes de 9:00 a 16:45 horas, en Sala Gabriela Mistral (a un costado de la Biblioteca Central) de la Universidad</span></span> <span class="glosa_ayuda"><br />
+		        <br />
+		        Tel&eacute;fonos: &nbsp;<span lang="es" xml:lang="es">&nbsp; 27181500-27181512-27181505-27181507<br />
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 27181511-27181503-27181508</span></span><br />
+			    <br />
+			    <span class="camp_sesion" lang="es" xml:lang="es">Las consultas pueden ser enviadas al correo</span>&nbsp;&nbsp;<a href="mailto:agfcu@usach.cl" target="_blank">agfcu@usach.cl</a>&nbsp;<span class="camp_sesion"><br />
+		        Env&iacute;o de documentos a Casilla 442, correo 2 (Rep&uacute;blica), Santiago (At: agfcu)</span></p>
+			  <p>(La Universidada de Santiago se encuentra en receso desde 14 al 19 de Septiembre)<br />
+			    <u><br />
+			      <span class="mes_declaracion">DECLARACI&Oacute;N DE INGRESOS&nbsp;<br />
+		          </span></u><span class="mes_declaracion">&nbsp;<br />
+		          Proceso Declaraci&oacute;n Jurada Ingresos,&nbsp; v&iacute;a web, desde el 8 de abril hasta el 31 de mayo de 2013.</span></p>
+	          </blockquote>
+	          <blockquote><blockquote><span class="mes_declaracion">
+				*	Es necesario tener instalado un programa para visualizar archivos PDF<br><br>
+				*	Habilitar las ventanas emergentes</span></blockquote></blockquote>
+	           <p>&nbsp;</p></td>
+	  </tr>
+	</table>
+</body>
+</html>

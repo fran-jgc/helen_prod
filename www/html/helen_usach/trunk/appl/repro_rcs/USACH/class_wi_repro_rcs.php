@@ -1,13 +1,34 @@
 <?php
-	ini_set('memory_limit', '720M');
-	ini_set('max_execution_time', 900); //900 seconds = 15 minutes
 class wi_repro_rcs extends wi_repro_rcs_base {
+    // CRI_LOCAL_GUARDADO_PROPERTY_V1
+    public $cri_local_solicitud = null;
+    private static $omitirAvisoDeGuardado = false;
+
+    public static function message($msg)
+    {
+        if (self::$omitirAvisoDeGuardado && is_string($msg) &&
+            strpos($msg, 'No se pudo grabar el registro.') === 0) {
+            self::$omitirAvisoDeGuardado = false;
+            return;
+        }
+        parent::message($msg);
+    }
+
 	
     function __construct($cod_item_menu) {
         parent::__construct($cod_item_menu); 
 		$this->dws['dw_repro_deuda'] = new dw_repro_deuda_base();
 	}
 	function new_record() {
+        // CRI_LOCAL_GUARDADO_NEW_V1_BEGIN
+        if (defined('K_CRI_GUARDADO_LOCAL_DEV') && K_CRI_GUARDADO_LOCAL_DEV === true) {
+            require_once(dirname(__FILE__).'/../local_dev/GuardadoCriLocal.php');
+            GuardadoCriLocal::entornoWeb();
+            $this->cri_local_solicitud = bin2hex(random_bytes(16));
+            session::set('CRI_LOCAL_FORM_TOKEN', $this->cri_local_solicitud);
+        }
+        // CRI_LOCAL_GUARDADO_NEW_V1_END
+
 		
 		$db = new database(K_TIPO_BD, K_SERVER, K_BD, K_USER, K_PASS);
 		
@@ -32,11 +53,132 @@ class wi_repro_rcs extends wi_repro_rcs_base {
 		parent::load_record();
 	}
 	
+    private function colaGuardadoCri(string $clave)
+    {
+        if (!defined('K_CRI_COLA_HELEN_PRD') || K_CRI_COLA_HELEN_PRD !== true) return null;
+        require_once dirname(__FILE__).'/../local_dev/ColaGuardadoCri.php';
+        $cola = new ColaGuardadoCri();
+        if ($cola->estado($clave) === 'PENDIENTE') {
+            throw new RuntimeException('La solicitud ya está pendiente. HELEN la reintentará automáticamente.');
+        }
+        return $cola;
+    }
+
     function save_record($db){
+        self::$omitirAvisoDeGuardado = false;
+        // CRI_LOCAL_GUARDADO_SAVE_V1_BEGIN
+        $guardadoLocal = defined('K_CRI_GUARDADO_LOCAL_DEV') && K_CRI_GUARDADO_LOCAL_DEV === true;
+        $esNueva = $this->is_new_record();
+        $cola = null;
+        $solicitudCola = null;
+        try {
+            if (!$esNueva) {
+                $id = (string)$this->get_key();
+                if (!preg_match('/^[1-9][0-9]{0,9}$/D',$id)) throw new RuntimeException('Identificador invalido.');
+                $marca = $db->build_results('SELECT NRO_REPRO_RCS,ORIGEN,COD_ESTADO_REPRO_RCS FROM REPRO_RCS WHERE COD_REPRO_RCS='.(int)$id);
+                if (!is_array($marca) || count($marca)!==1 || !isset($marca[0]['NRO_REPRO_RCS'])) {
+                    throw new RuntimeException('Registro no encontrado.');
+                }
+                require_once(dirname(__FILE__).'/../local_dev/RegistroCriLocal.php');
+                $folio = $marca[0]['NRO_REPRO_RCS'];
+                $esLocal = RegistroCriLocal::esLocal($db,$id,$folio);
+                $origen = trim((string)$marca[0]['ORIGEN']);
+                $confirmarHistoricaHelen = $origen === 'HELEN'
+                    && (string)$marca[0]['COD_ESTADO_REPRO_RCS'] === '1'
+                    && (string)$this->dws['dw_repro_rcs']->get_item(0,'COD_ESTADO_REPRO_RCS') === '2';
+                if ($guardadoLocal && !$esLocal && ($origen === 'WEB' || $confirmarHistoricaHelen)
+                    && preg_match('/^[1-9][0-9]{0,5}$/D',(string)$folio) && (int)$folio<400000) {
+                    // Las emisiones históricas elegibles conservan el guardado anterior.
+                    $guardadoLocal = false;
+                }
+                if (!$guardadoLocal && $esLocal) {
+                    throw new RuntimeException('Registro local de desarrollo: no se permite enviarlo al flujo externo.');
+                }
+            }
+            if ($guardadoLocal) {
+                require_once(dirname(__FILE__).'/../local_dev/GuardadoCriLocal.php');
+                GuardadoCriLocal::entornoWeb();
+                if (!$esNueva) {
+                    require_once(dirname(__FILE__).'/../local_dev/ConfirmacionCriLocal.php');
+                    $dw = $this->dws['dw_repro_rcs'];
+                    if ((string)$dw->get_item(0,'COD_ESTADO_REPRO_RCS') === '3') {
+                        require_once dirname(__FILE__).'/../local_dev/AnulacionCriLocal.php';
+                        $recibido = (string)$dw->get_item(0,'RECIBIDO_DOCTO');
+                        $cola = $this->colaGuardadoCri('ANULAR:'.$id);
+                        if ($cola && $recibido === 'N') {
+                            $registro = $cola->consulta("SELECT r.*,TO_CHAR(r.FECHA_REPRO_RCS,'YYYY-MM-DD') FECHA_LOCAL
+                                FROM REPRO_RCS r WHERE COD_REPRO_RCS=:id", ['id'=>(int)$id]);
+                            if (count($registro) === 1 && (int)$registro[0]['COD_ESTADO_REPRO_RCS'] === 1) {
+                                $solicitudCola = ['tipo'=>'anular','id'=>(int)$id,'recibido'=>$recibido,
+                                    'huella'=>ConfirmacionCriLocal::huellaRegistro($registro[0])];
+                            }
+                        }
+                        $anulacion = new AnulacionCriLocal(new RepoConfirmacionCri());
+                        $anulacion->anular((int)$id, session::get('COD_USUARIO'),
+                            (string)$dw->get_item(0,'RECIBIDO_DOCTO'));
+                        $this->b_print_visible = false;
+                        return true;
+                    }
+                    $confirmacion = new ConfirmacionCriLocal(new RepoConfirmacionCri());
+                    if ((string)$dw->get_item(0,'COD_ESTADO_REPRO_RCS') === '2') {
+                        $cola = $this->colaGuardadoCri('CONFIRMAR:'.$id);
+                        if ($cola) {
+                            $registro = $cola->consulta("SELECT r.*,TO_CHAR(r.FECHA_REPRO_RCS,'YYYY-MM-DD') FECHA_LOCAL
+                                FROM REPRO_RCS r WHERE COD_REPRO_RCS=:id", ['id'=>(int)$id]);
+                            if (count($registro) === 1 && (int)$registro[0]['COD_ESTADO_REPRO_RCS'] === 1) {
+                                $solicitudCola = ['tipo'=>'confirmar','id'=>(int)$id,
+                                    'recibido'=>$dw->get_item(0,'RECIBIDO_DOCTO'),'obs'=>(string)$dw->get_item(0,'OBS'),
+                                    'huella'=>ConfirmacionCriLocal::huellaRegistro($registro[0])];
+                            }
+                        }
+                    }
+                    $confirmacion->confirmar($this->get_key(),session::get('COD_USUARIO'),
+                        $dw->get_item(0,'COD_ESTADO_REPRO_RCS'),$dw->get_item(0,'RECIBIDO_DOCTO'),
+                        (string)$dw->get_item(0,'OBS'));
+                    $this->b_print_visible = true;
+                    return true;
+                }
+                $dw = $this->dws['dw_repro_rcs'];
+                $entrada = array('deudor'=>$dw->get_item(0,'COD_DEUDOR'),'fecha'=>$dw->get_item(0,'FECHA_REPRO_RCS'),
+                    'pago'=>$dw->get_item(0,'MONTO_PAGO_INICIAL'),'cuotas'=>$dw->get_item(0,'CANT_CUOTA'),
+                    'estado'=>$dw->get_item(0,'COD_ESTADO_REPRO_RCS'),'obs'=>$dw->get_item(0,'OBS'));
+                $clave = 'CRI_LOCAL_REV_'.$this->cri_local_solicitud;
+                $revision = session::is_set($clave) ? session::get($clave) : null;
+                if (is_string($this->cri_local_solicitud) && preg_match('/^[a-f0-9]{32}$/D',$this->cri_local_solicitud)) {
+                    $cola = $this->colaGuardadoCri('CREAR:'.$this->cri_local_solicitud);
+                    if ($cola && is_array($revision) && ($revision['vence'] ?? 0) > time()) {
+                        $solicitudCola = ['tipo'=>'crear','entrada'=>$entrada,'token'=>$this->cri_local_solicitud,'revision'=>$revision];
+                    }
+                }
+                $servicio = new GuardadoCriLocal(new RepoCriOracle());
+                $creada = $servicio->crear($entrada,session::get('COD_USUARIO'),$this->cri_local_solicitud,$revision);
+                $dw->set_item(0,'COD_REPRO_RCS',$creada['COD_REPRO_RCS']);
+                $this->b_print_visible = true;
+                return true;
+            }
+        } catch (Throwable $e) {
+            if ($e->getCode() === 54 && $cola && $solicitudCola) {
+                try {
+                    $tipo = $solicitudCola['tipo'];
+                    $claveCola = strtoupper($tipo).':'.($tipo === 'crear' ? $solicitudCola['token'] : $solicitudCola['id']);
+                    $accion = ['crear'=>'Creación', 'confirmar'=>'Confirmación', 'anular'=>'Anulación'];
+                    $cola->encolar($claveCola,(int)session::get('COD_USUARIO'),$solicitudCola);
+                    $this->alert($accion[$tipo].' pendiente. HELEN reintentará durante un máximo de dos horas.');
+                    self::$omitirAvisoDeGuardado = true;
+                    return false;
+                } catch (Throwable $errorCola) {
+                    $e = $errorCola;
+                }
+            }
+            $this->alert('Guardado cancelado: '.$e->getMessage());
+            return false;
+        }
+        // CRI_LOCAL_GUARDADO_SAVE_V1_END
+
     	$cod_repro				= $this->get_key();
 		$fecha_repro_rcs		= $this->dws['dw_repro_rcs']->get_item(0, 'FECHA_REPRO_RCS');
 		$cod_usuario			= $this->dws['dw_repro_rcs']->get_item(0, 'COD_USUARIO');
-		
+		$COD_ESTADO_REPRO_RCS	= $this->dws['dw_repro_rcs']->get_item(0, 'COD_ESTADO_REPRO_RCS');
 		$cod_deudor				= $this->dws['dw_repro_rcs']->get_item(0, 'COD_DEUDOR');
 		$porc_pago_inicial		= $this->dws['dw_repro_rcs']->get_item(0, 'PORC_PAGO_INICIAL');
 		$monto_pago_inicial		= $this->dws['dw_repro_rcs']->get_item(0, 'MONTO_PAGO_INICIAL');
@@ -102,7 +244,7 @@ class wi_repro_rcs extends wi_repro_rcs_base {
 			$result_deudor = $db->build_results($sql_deudor);
 	    	
 	        
-			$sql_deudas = $this-> select_deuda($cod_deudor);
+			$sql_deudas = sql_repro_rcs::select_deuda($cod_deudor);
 			$result_deudas = $db->build_results($sql_deudas);
 			
 			$contenido	=			"<?xml version='1.0' encoding='UTF-8'?>
@@ -155,11 +297,9 @@ class wi_repro_rcs extends wi_repro_rcs_base {
 			
 			
 			
-			/*
+			
 			require_once(dirname(__FILE__)."/../../../../../commonlib_seven/trunk/php/nusoap-0.7.3/lib/nusoap.php");
-
-			//$cliente = new nusoap_client('http://simulacion.helen.cl/wan/simulacion/simulacion_produccion/simulacion_RCS/trunk/appl/web_service/server/ws_server.wsdl',true);
-			$cliente = new nusoap_client('http://192.168.2.104:8074/ecastillo/simulacion_rcs_seven/trunk/appl/web_service/server/ws_server.wsdl',true);
+			$cliente = new nusoap_client('http://simulacion.helen.cl/wan/simulacion/simulacion_produccion/simulacion_RCS/trunk/appl/web_service/server/ws_server.wsdl',true);
 			
 			$cliente->setCredentials(K_CLIENTE, "123", "basic");
 			if ($cliente->getError()) {
@@ -167,39 +307,14 @@ class wi_repro_rcs extends wi_repro_rcs_base {
 		        return false;
 		    }
 			
-		    $result = $cliente->call("WS_obtiene_folio", array("ve_datos" =>base64_encode($contenido)));
+		    $result = $cliente->call("WS_obtiene_folio", array("ve_datos" =>base64_encode(utf8_encode($contenido))));
 		    $folio = base64_decode($result);
 		    
-
+		    session::set('folio_desde_save_record', $folio);
+		    session::set('OBS', $obs);
+		    session::set('NEW_USUARIO', $cod_usuario);
+		    require_once(dirname(__FILE__)."/../class_wakeup.php");
 		  
-			*/
-
-			$this->K_CLIENTE		= session::get("K_CLIENTE");
-			$w = new llamada_api();
-			
-			$obtiene_folio[]=array("OBTIENE_FOLIO" => base64_encode($contenido));
-			
-			$datos[]=array('CLIENTE'=>base64_encode($this->K_CLIENTE),
-				'USER'=>base64_encode('USACH'),
-				'PASS'=>base64_encode(123));
-			
-			$respuesta=$w->envia_api($datos);
-			if ($respuesta[0]['REST']=='ok') {
-				
-				$respuesta_folio=$w->envia_api($obtiene_folio);
-				$folio = $respuesta_folio[0]['REST'];
-
-
-			}else
-				return false;
-
-
-			session::set('folio_desde_save_record', $folio);
-			session::set('OBS', $obs);
-			session::set('NEW_USUARIO', $cod_usuario);
-			require_once(dirname(__FILE__)."/../class_wakeup.php");
-			//$a = new wakeUp();
-			//$a->__wakeup();
 			$sql_cod_repro  = "select MAX(COD_REPRO_RCS) COD_REPRO_RCS 
 									from REPRO_RCS 
 									where COD_DEUDOR = $cod_deudor";
@@ -214,204 +329,57 @@ class wi_repro_rcs extends wi_repro_rcs_base {
 			return true;
 		}
     	else{
-
-			$COD_ESTADO_REPRO_RCS	= $this->dws['dw_repro_rcs']->get_item(0, 'COD_ESTADO_REPRO_RCS');
-			$sp = 'spu_repro_rcs';
-			$operacion = 'UPDATE';
-			$param = "'$operacion'
-						,$cod_repro
-						,$fecha_repro_rcs
-						,$cod_usuario
-						,$COD_ESTADO_REPRO_RCS
-						,$cod_deudor			
-						,$porc_pago_inicial
-						,$monto_pago_inicial
-						,$cant_cuota
-						,$porc_dscto_multa
-						,$monto_dscto_multa
-						,$monto_a_reprogramar
-						,$monto_cuota
-						,$obs
-						,'$recibido_docto'
-						";
+    	$sp = 'spu_repro_rcs';
+        $operacion = 'UPDATE';
+		$param = "'$operacion'
+					,$cod_repro
+					,$fecha_repro_rcs
+					,$cod_usuario
+					,$COD_ESTADO_REPRO_RCS
+					,$cod_deudor			
+					,$porc_pago_inicial
+					,$monto_pago_inicial
+					,$cant_cuota
+					,$porc_dscto_multa
+					,$monto_dscto_multa
+					,$monto_a_reprogramar
+					,$monto_cuota
+					,$obs
+					,'$recibido_docto'
+					";
 		
 			if ($db->EXECUTE_SP($sp,$param)){
 		
-			//AL CONFIRMAR LA REPROGRAMACION QUE FUE CREADA POR WS SE TIENE QUE CONFIRMAR EN BD SIMULACION_RCS
 			if($COD_ESTADO_REPRO_RCS == 2){
-				///****************************** CONFIRMACION WS ********************************
-				$sql_nro_repro_rcs = sql_repro_rcs::get_sql('NRO_REPRO_RCS',$cod_repro);
-				$result_nro_repro_rcs = $db->build_results($sql_nro_repro_rcs);
-				$nro_repro_rcs = $result_nro_repro_rcs[0]['NRO_REPRO_RCS'];
-
-				if($nro_repro_rcs != ""){
-					$this->confirma_ws($nro_repro_rcs);
+				$etapa = 'consultar_folio';
+				try {
+					$sql = sql_repro_rcs::get_sql('NRO_REPRO_RCS',$cod_repro);
+					$filas = $db->build_results($sql);
+					if (!is_array($filas) || !isset($filas[0]['NRO_REPRO_RCS'])) {
+						throw new RuntimeException('No se pudo consultar el folio para la confirmacion WEB.');
+					}
+					$folio = trim((string)$filas[0]['NRO_REPRO_RCS']);
+					if ($folio !== '') {
+						$etapa = 'cargar_cliente';
+						if (!class_exists('llamada_api')) {
+							$etapa = 'cliente_no_disponible';
+							throw new RuntimeException('Cliente WEB no disponible.');
+						}
+						$etapa = 'notificar_portal';
+						$this->confirma_ws($folio);
+					}
+				} catch (Throwable $e) {
+					// Oracle ya guardó la confirmación. La sincronización WEB es posterior.
+					error_log('CRI_CONFIRMACION_WEB etapa=post_guardado repro='.(int)$cod_repro
+						.' paso='.$etapa.' error='.get_class($e).' archivo='.basename($e->getFile()).' linea='.$e->getLine());
+					$this->alert('La reprogramacion quedo confirmada en HELEN. No se pudo verificar la sincronizacion con el portal. Informe a soporte.');
 				}
 			}
-				///**************************** FINCONFIRMACION WS********************************
 			return true;
     		}
        	}
     	return false;
 
-   }
-   function select_deuda($cod_deudor)
-   {
-	   $sql = "";
-	   $db = new database(K_TIPO_BD, K_SERVER, K_BD, K_USER, K_PASS);
-	   $sql_es_cruzado ="SELECT COUNT(*) CANTIDAD
-						   FROM DEUDA DA,CRUZADO C,TIPO_DEUDA t
-						   WHERE COD_DEUDOR = $cod_deudor
-						   AND DA.COD_DEUDA = C.COD_DEUDA
-						   and t.COD_TIPO_DEUDA = da.COD_TIPO_DEUDA
-						   and da.COD_ESTADO_DEUDA = 2 --EXIGIBLE
-						   and da.COD_TIPO_DEUDA not in ('CSR', 'CRPI', 'CR12','CFR','CRI')
-						   AND (SELECT  nvl(SUM (f_pp_saldo_mora(pp.cod_plan_pago, sysdate)), 0) SALDO_MORA
-						   FROM plan_pago pp
-						   WHERE cod_deuda = da.COD_DEUDA
-						   and FECHA_VENCTO < add_months(sysdate,-18)) > 0.0000
-						   and t.COD_FAMILIA_DEUDA = 1 --FONDO_SOLIDARIO";
-	   $result_es_cruzado	= $db->build_results($sql_es_cruzado);
-	   
-	   if($result_es_cruzado[0]["CANTIDAD"] > 1)
-	   {
-		   $sql = "select da.COD_DEUDA
-							,DA.COD_TIPO_DEUDA
-							,CR.COD_UNIVERSIDAD
-							,(SELECT U.NOM_CORTO_UNIVERSIDAD FROM UNIVERSIDAD U WHERE U.COD_UNIVERSIDAD = CR.COD_UNIVERSIDAD) NOM_UNIVERSIDAD
-							,ROUND((CR.PORC*sum(f_pp_saldo_capital(p.cod_plan_pago, sysdate) + (case WHEN p.COD_CONCEPTO_COBRO = 11 AND p.ANO_COBRO > To_Char(SYSDATE,'yyyy')
-																							   then 0
-																							   else 
-																								   f_pp_saldo_interes_normal(p.cod_plan_pago, sysdate)
-																					   end)))/100,4) SALDO_CAPITAL
-							,ROUND((f_mon_get_valor_moneda(3, sysdate) * ROUND((CR.PORC*sum(f_pp_saldo_capital(p.cod_plan_pago, sysdate) + (case WHEN p.COD_CONCEPTO_COBRO = 11 AND p.ANO_COBRO > To_Char(SYSDATE,'yyyy')
-																							   then 0
-																							   else 
-																								   f_pp_saldo_interes_normal(p.cod_plan_pago, sysdate)
-																					   end)))/100,4)),0) SALDO_CAPITAL_P
-							,ROUND((CR.PORC*sum(f_pp_saldo_multa(p.cod_plan_pago, sysdate)))/100,4) SALDO_MULTA
-							,ROUND(f_mon_get_valor_moneda(3, sysdate) *ROUND((CR.PORC*sum(f_pp_saldo_multa(p.cod_plan_pago, sysdate)))/100,4) ,0) SALDO_MULTA_P
-							,ROUND((CR.PORC*sum(f_pp_saldo_capital(p.cod_plan_pago, sysdate) + (case WHEN p.COD_CONCEPTO_COBRO = 11 AND p.ANO_COBRO > To_Char(SYSDATE,'yyyy')
-																							   then 0
-																							   else 
-																								   f_pp_saldo_interes_normal(p.cod_plan_pago, sysdate)
-																					   end)))/100,4)+
-							 ROUND((CR.PORC*sum(f_pp_saldo_multa(p.cod_plan_pago, sysdate)))/100,4) SALDO_TOTAL
-							,ROUND(f_mon_get_valor_moneda(3, sysdate) *
-							 (ROUND((CR.PORC*sum(f_pp_saldo_capital(p.cod_plan_pago, sysdate) + (case WHEN p.COD_CONCEPTO_COBRO = 11 AND p.ANO_COBRO > To_Char(SYSDATE,'yyyy')
-																							   then 0
-																							   else 
-																								   f_pp_saldo_interes_normal(p.cod_plan_pago, sysdate)
-																					   end)))/100,4)+
-							 ROUND((CR.PORC*sum(f_pp_saldo_multa(p.cod_plan_pago, sysdate)))/100,4)),0) SALDO_TOTAL_P
-							 ,CR.PORC
-				   from TIPO_DEUDA t, PLAN_PAGO p,
-				   DEUDA da LEFT OUTER JOIN CRUZADO CR ON CR.COD_DEUDA = DA.COD_DEUDA
-				   where da.COD_DEUDOR = $cod_deudor
-				   and da.COD_ESTADO_DEUDA = 2 --EXIGIBLE
-				   and da.COD_TIPO_DEUDA not in ('CSR', 'CRPI', 'CR12','CFR','CRI') 
-				   and t.COD_TIPO_DEUDA = da.COD_TIPO_DEUDA
-				   and t.COD_FAMILIA_DEUDA = 1 --FONDO_SOLIDARIO
-				   and p.COD_DEUDA = da.COD_DEUDA
-				   AND (SELECT  nvl(SUM (f_pp_saldo_mora(pp.cod_plan_pago, sysdate)), 0) SALDO_MORA
-					   FROM plan_pago pp
-					   WHERE cod_deuda = da.COD_DEUDA
-					   and FECHA_VENCTO < add_months(sysdate,-18)) > 0.0000
-				   group by da.COD_DEUDA,DA.COD_TIPO_DEUDA,CR.PORC, CR.COD_UNIVERSIDAD
-				   UNION
-				   select da.COD_DEUDA
-							,DA.COD_TIPO_DEUDA
-							,U.COD_UNIVERSIDAD
-							,U.NOM_CORTO_UNIVERSIDAD NOM_UNIVERSIDAD
-							,sum(f_pp_saldo_capital(p.cod_plan_pago, sysdate) + (case WHEN p.COD_CONCEPTO_COBRO = 11 AND p.ANO_COBRO > To_Char(SYSDATE,'yyyy')
-																							   then 0
-																							   else 
-																								   f_pp_saldo_interes_normal(p.cod_plan_pago, sysdate)
-																					   end)) SALDO_CAPITAL
-							,ROUND(f_mon_get_valor_moneda(3, sysdate) * 
-								   (sum(f_pp_saldo_capital(p.cod_plan_pago, sysdate) + (case WHEN p.COD_CONCEPTO_COBRO = 11 AND p.ANO_COBRO > To_Char(SYSDATE,'yyyy')
-																							   then 0
-																							   else 
-																								   f_pp_saldo_interes_normal(p.cod_plan_pago, sysdate)
-																					   end))),0) SALDO_CAPITAL_P
-							,sum(f_pp_saldo_multa(p.cod_plan_pago, sysdate)) SALDO_MULTA 
-							,ROUND(f_mon_get_valor_moneda(3, sysdate) *(sum(f_pp_saldo_multa(p.cod_plan_pago, sysdate))) ,0) SALDO_MULTA_P
-							,sum(f_pp_saldo_capital(p.cod_plan_pago, sysdate) + (case WHEN p.COD_CONCEPTO_COBRO = 11 AND p.ANO_COBRO > To_Char(SYSDATE,'yyyy')
-																							   then 0
-																							   else 
-																								   f_pp_saldo_interes_normal(p.cod_plan_pago, sysdate)
-																					   end)) +
-							 sum(f_pp_saldo_multa(p.cod_plan_pago, sysdate)) SALDO_TOTAL
-							,ROUND(f_mon_get_valor_moneda(3, sysdate) *
-							 (sum(f_pp_saldo_capital(p.cod_plan_pago, sysdate) + (case WHEN p.COD_CONCEPTO_COBRO = 11 AND p.ANO_COBRO > To_Char(SYSDATE,'yyyy')
-																							   then 0
-																							   else 
-																								   f_pp_saldo_interes_normal(p.cod_plan_pago, sysdate)
-																					   end)) +
-							 sum(f_pp_saldo_multa(p.cod_plan_pago, sysdate))),0) SALDO_TOTAL_P
-							 ,NULL
-				   from DEUDA da, TIPO_DEUDA t, PLAN_PAGO p,UNIVERSIDAD U
-				   where da.COD_DEUDOR = $cod_deudor
-				   and da.COD_ESTADO_DEUDA = 2 --EXIGIBLE
-				   and da.COD_TIPO_DEUDA not in ('CSR', 'CRPI', 'CR12','CFR','CRI') 
-				   and t.COD_TIPO_DEUDA = da.COD_TIPO_DEUDA
-				   AND DA.COD_UNIVERSIDAD = U.COD_UNIVERSIDAD
-				   and t.COD_FAMILIA_DEUDA = 1 --FONDO_SOLIDARIO
-				   and p.COD_DEUDA = da.COD_DEUDA
-				   AND DA.COD_DEUDA NOT IN (SELECT COD_DEUDA FROM CRUZADO)
-				   AND (SELECT  nvl(SUM (f_pp_saldo_mora(pp.cod_plan_pago, sysdate)), 0) SALDO_MORA
-					   FROM plan_pago pp
-					   WHERE cod_deuda = da.COD_DEUDA
-					   and FECHA_VENCTO < add_months(sysdate,-18)) > 0.0000
-				   group by da.COD_DEUDA,DA.COD_TIPO_DEUDA,U.NOM_CORTO_UNIVERSIDAD,U.COD_UNIVERSIDAD";
-	   }
-	   else
-	   {
-		   $sql = "select da.COD_DEUDA
-							,DA.COD_TIPO_DEUDA
-							,U.COD_UNIVERSIDAD
-							,U.NOM_CORTO_UNIVERSIDAD NOM_UNIVERSIDAD
-							,sum(f_pp_saldo_capital(p.cod_plan_pago, sysdate) + (case WHEN p.COD_CONCEPTO_COBRO = 11 AND p.ANO_COBRO > To_Char(SYSDATE,'yyyy')
-																							   then 0
-																							   else 
-																								   f_pp_saldo_interes_normal(p.cod_plan_pago, sysdate)
-																					   end)) SALDO_CAPITAL
-							,ROUND(f_mon_get_valor_moneda(3, sysdate) * 
-								   (sum(f_pp_saldo_capital(p.cod_plan_pago, sysdate) + (case WHEN p.COD_CONCEPTO_COBRO = 11 AND p.ANO_COBRO > To_Char(SYSDATE,'yyyy')
-																							   then 0
-																							   else 
-																								   f_pp_saldo_interes_normal(p.cod_plan_pago, sysdate)
-																					   end))),0) SALDO_CAPITAL_P
-							,sum(f_pp_saldo_multa(p.cod_plan_pago, sysdate)) SALDO_MULTA 
-							,ROUND(f_mon_get_valor_moneda(3, sysdate) *(sum(f_pp_saldo_multa(p.cod_plan_pago, sysdate))) ,0) SALDO_MULTA_P
-							,sum(f_pp_saldo_capital(p.cod_plan_pago, sysdate) + (case WHEN p.COD_CONCEPTO_COBRO = 11 AND p.ANO_COBRO > To_Char(SYSDATE,'yyyy')
-																							   then 0
-																							   else 
-																								   f_pp_saldo_interes_normal(p.cod_plan_pago, sysdate)
-																					   end)) +
-							 sum(f_pp_saldo_multa(p.cod_plan_pago, sysdate)) SALDO_TOTAL
-							,ROUND(f_mon_get_valor_moneda(3, sysdate) *
-							 (sum(f_pp_saldo_capital(p.cod_plan_pago, sysdate) + (case WHEN p.COD_CONCEPTO_COBRO = 11 AND p.ANO_COBRO > To_Char(SYSDATE,'yyyy')
-																							   then 0
-																							   else 
-																								   f_pp_saldo_interes_normal(p.cod_plan_pago, sysdate)
-																					   end)) +
-							 sum(f_pp_saldo_multa(p.cod_plan_pago, sysdate))),0) SALDO_TOTAL_P
-				   from DEUDA da, TIPO_DEUDA t, PLAN_PAGO p,UNIVERSIDAD U
-				   where da.COD_DEUDOR = $cod_deudor
-				   and da.COD_ESTADO_DEUDA = 2 --EXIGIBLE
-				   and da.COD_TIPO_DEUDA not in ('CSR', 'CRPI', 'CR12','CFR','CRI') 
-				   and t.COD_TIPO_DEUDA = da.COD_TIPO_DEUDA
-				   AND DA.COD_UNIVERSIDAD = U.COD_UNIVERSIDAD
-				   and t.COD_FAMILIA_DEUDA = 1 --FONDO_SOLIDARIO
-				   and p.COD_DEUDA = da.COD_DEUDA
-				   AND (SELECT  nvl(SUM (f_pp_saldo_mora(pp.cod_plan_pago, sysdate)), 0) SALDO_MORA
-					   FROM plan_pago pp
-					   WHERE cod_deuda = da.COD_DEUDA
-					   and FECHA_VENCTO < add_months(sysdate,-18)) > 0.0000
-				   group by da.COD_DEUDA,DA.COD_TIPO_DEUDA,U.NOM_CORTO_UNIVERSIDAD,U.COD_UNIVERSIDAD";
-	   }
-	   return $sql;
    }
 }	
 ?>

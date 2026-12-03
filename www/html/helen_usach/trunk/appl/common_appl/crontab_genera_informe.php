@@ -162,7 +162,7 @@ echo "Ruta Dcto: ".$ruta_dcto."<br>";
 		    $mail->Port = 465;
 		    $mail->SMTPSecure = 'ssl';
 		    $mail->Username = "1e4763894d83aacd8a7f";
-		    $mail->Password = "YHwdcuxGe9Z8y6hObfln";
+		    $mail->Password = "kvpzukmmmsjgjpfc";
 		    $mail->Timeout=30;
 		    
 			$mail->From = 'no_reply@usach.cl';

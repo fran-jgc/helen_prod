@@ -147,14 +147,7 @@
 					<a href="#" onclick="abrirPopup(); return false;" class="text-danger text-decoration-none"><h3 style="color:red"><b>MENSAJE A LA COMUNIDAD DE EX ALUMNOS</b></h3></a></center>
 
 					
-					<!-- INICIO DEL MENSAJE A LA COMUNIDAD  EN CASO DE 
 					
-						<div class="container">
-    						<img src="mensaje.jpg" class="img-thumbnail" alt="Mensaje">
-						</div>-->
-
-				
-				<!-- FIN DEL MENSAJE A LA COMUNIDAD  EN CASO DE --> 
 							
 								<center><img src="imagen/presencial.png" width="100">	</center>
 								<h2>HORARIO DE ATENCIÓN PRESENCIAL</h2>
@@ -359,6 +352,7 @@
 
 
 <script>
+/* Popup automático al cargar el sitio */
 function abrirPopup() {
     window.open(
         'mensaje.jpg',
@@ -366,8 +360,6 @@ function abrirPopup() {
         'width=600,height=600,top=100,left=600,toolbar=no,location=no,menubar=no,scrollbars=yes,resizable=yes'
     );
 }
-
-/* Popup automático al cargar el sitio */
 window.onload = function () {
     abrirPopup();
 };

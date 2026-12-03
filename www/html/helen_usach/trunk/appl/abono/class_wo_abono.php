@@ -10,6 +10,7 @@ class wo_abono extends w_output {
 		$sql = sql_abono::get_sql('OUTPUT');
 		//echo $sql;
 		parent::__construct('abono', $sql, $_REQUEST['cod_item_menu']);
+		$this->b_export_visible = false;
 		
 		//formato numeros
 		$RUT_S = new static_num('RUT');
@@ -70,13 +71,42 @@ class wo_abono extends w_output {
 		$this->make_filtros();
 	}
 	
+	private function permite_exportar_abonos() {
+		foreach (array('RUT', 'FECHA_REGISTRO', 'FECHA_ABONO') as $campo) {
+			$header = $this->headers[$campo] ?? null;
+			if ($header && trim((string)$header->make_filtro()) !== '') {
+				return true;
+			}
+		}
+
+		$deuda = $this->headers['COD_DEUDA'] ?? null;
+		if (!$deuda || trim((string)$deuda->make_filtro()) === '') {
+			return false;
+		}
+
+		$desde = trim((string)($deuda->valor_filtro ?? ''));
+		$hasta = trim((string)($deuda->valor_filtro2 ?? ''));
+
+		return ctype_digit($desde) && ($hasta === '' || $hasta === $desde);
+	}
+
 	function redraw($temp) {
+		$this->b_export_visible = $this->permite_exportar_abonos();
 		parent::redraw($temp);
+		if ($this->b_export_visible) {
+			$this->habilita_boton($temp, "export", true);
+		} else {
+			$temp->setVar("WO_EXPORT", "");
+		}
 		$this->habilita_boton($temp, 'load', true);		
 	}
 	function export() {
+		$this->make_filtros();
+		if (!$this->permite_exportar_abonos()) {
+			http_response_code(400);
+			exit('Para exportar, aplique un filtro por RUT, numero de deuda, Fecha Registro o Fecha Abono.');
+		}
 	    $db = new database(K_TIPO_BD, K_SERVER, K_BD, K_USER, K_PASS);
-	    $this->make_filtros();
 	    $sql = $this->dw->get_sql();
 	   
 		$wo_export = new abono_export($sql, 'abono', $this->cod_item_menu);

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<HTML lang="es">
+
+<HEAD>
+  <meta http-equiv="content-type" content="text/html;charset=UTF-8" />
+  <TITLE>FONDO SOLIDARIO DE CRÉDITO UNIVERSITARIO</TITLE>
+  <LINK REL="shortcut icon" TYPE="image/png" HREF="../shortcuticon.png" />
+  <META HTTP-EQUIV="content-type" CONTENT="text/html; charset=utf-8" />
+  <META NAME="viewport" CONTENT="width=device-width, initial-scale=1">
+
+  <STYLE TYPE="text/css">
+    * {box-sizing:border-box; font-family:sans-serif; font-size:.95rem; font-weight:500;}
+    BODY {margin:0; background:#FAFAFA;}
+    UL {padding:16px; margin-top:-24px;}
+    LI {margin-bottom:8px;}
+    A {color:#00a499;}
+    H1 {margin:0; padding:0; border-bottom:solid 1px #000; font-size:.9rem; font-weight:700; color:#222; text-transform:uppercase;}
+    H2 {padding-top:10px; border-top:solid 1px #c0c0c0; font-size:1.1em; font-weight:700; color:#ea7600; text-transform:uppercase; text-align:center;}
+    .top {width:100vw; margin:0; padding:8px; background:#00A499; box-shadow:0 0 8px #000; font-family:Helvetica Neue LT Std; font-size:.9rem; font-weight:300; color:#fff; user-select:none; position:fixed; top:0; left:0; z-index:9;}
+    .main {box-sizing:border-box; max-width:800px; min-height:94vh; padding:50px; padding-top:60px;}
+    .back {margin-bottom:4px; padding:2px; padding-left:6px; padding-right:6px; border-radius:5px; background:#ec8325; box-shadow:0 0 4px #222; font-size:1rem; color:#fff; text-align:center; display:inline-block; position:fixed; top:26px; right:30px; z-index:10; cursor:pointer;}
+    .back:hover {background:#000; color:#fff;}
+    .login {width:320px; margin-left:auto; margin-right:auto; padding:30px; border-radius:7px; background:linear-gradient(to bottom, #EFEFEF 2%, #FFF 5%, #FFF 95%, #EFEFEF 99%); box-shadow:0 0 12px #888; font-family:Inter,sans-serif; font-weight:700; color:#444; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%);}
+    .login IMG {width:auto; height:4rem;}
+    .login .tit {padding:10px; border:solid 1px #0D9488; border-radius:5px; font-size:.9rem; color:#0D9488; text-align:center;}
+    .login P {font-size:.9rem;}
+    .login A {font-size:.8rem; font-weight:700; line-height:1.5rem; color:#0D9488; text-decoration:none;}
+    .login A:hover {color:#14B8A6;}
+    .login .usr {width:100%; margin-bottom:10px; padding:8px; padding-left:32px; border:solid 1px #c0c0c0; border-radius:5px; background:#FFF; background-image:url(img/ico_user.png); background-repeat:no-repeat; background-position:6px center; font-size:1.1rem; font-weight:500;}
+    .login .pwd {width:100%; margin-bottom:10px; padding:8px; padding-left:32px; border:solid 1px #c0c0c0; border-radius:5px; background:#FFF; background-image:url(img/ico_key.png); background-repeat:no-repeat; background-position:6px center; font-size:1.1rem; font-weight:500;}
+    .login .sbm {width:100%; margin-bottom:10px; padding:8px; border:none; border-radius:5px; background:#0D9488; font-family:'Inter'; font-weight:700; color:#FFF; transition:all ease .2s;}
+    .login .sbm:hover {width:100%; padding:8px; border:none; background:#14B8A6; color:#FFF;}
+    .box_msg {margin-top:10px; margin-bottom:10px; padding:10px; border:solid 1px #c0c0c0; border-radius:5px;}
+    .box_nor {margin-bottom:20px; padding:30px; border-radius:8px; background:#fff; box-shadow:0 0 8px 0px rgba(0,0,0,0.1); text-align:justify; line-height:1.5rem;}
+    .box_nor_ora {margin-bottom:20px; padding:30px; border-top:solid 8px #00a499; border-radius:8px; background:#fff; box-shadow:0px 2px 4px 0px rgba(0,0,0,0.1); text-align:justify; line-height:1.5rem;}
+    .box_nor_gre {margin-bottom:20px; padding:30px; border-top:solid 8px #006822; border-radius:8px; background:#fff; box-shadow:0px 2px 4px 0px rgba(0,0,0,0.1); text-align:justify; line-height:1.5rem;}
+    .box_nor_red {margin-bottom:20px; padding:30px; border-top:solid 8px #AD1414; border-radius:8px; background:#fff; box-shadow:0px 2px 4px 0px rgba(0,0,0,0.1); text-align:justify; line-height:1.5rem;}
+    .box_nor_blu {margin-bottom:20px; padding:30px; border-top:solid 8px #1A447A; border-radius:8px; background:linear-gradient(to bottom, #F0F0F0 50%, #DFDFDF 90%); box-shadow:0px 2px 4px 0px rgba(0,0,0,0.1); text-align:justify; line-height:1.5rem;}
+    .alert {width:380px; padding:30px; border-radius:8px; background:linear-gradient(75deg, #F2B54A 0%, #F4AC48 30%, #EE9738 70%, #EE9738 100%); box-shadow:0 0 20px #000; text-align:justify; line-height:1.5rem; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:8;}
+    .btn_nor {width:110px; margin:4px; padding:4px; background:#d0d0d0; border-radius:4px; box-shadow:3px 3px 10px #888; display:inline-block; cursor:pointer; transition:all 0.2s ease; cursor:pointer; font-size:8pt; font-weight:bold; color:#202020; text-align:center; vertical-align:middle; text-transform:uppercase; line-height:1rem;}
+    .btn_nor:hover {background:#00a499; color:#fff; box-shadow: 1px 1px 5px #888;}
+    .inp {padding:8px; padding-left:32px; border:solid 1px #c0c0c0; border-radius:5px; background:#FFF; background-image:url(img/ico_key.png); background-repeat:no-repeat; background-position:6px center; font-size:1.1rem; font-weight:500;}
+    .txt_tit {color:#151515; font-size:1.1rem; font-weight:700;}
+    .txt_sub {color:#000000; font-size: .9rem; font-weight:700;}
+    .txt_min {color:#5C7380; font-size: .8rem; font-weight:700;}
+    .txt_ok {color:#006822;}
+    .txt_err {color:#AD1414;}
+    .txt_inf {color:#EC8327;}
+    .l {text-align:left;}
+    .c {text-align:center;}
+    .r {text-align:right;}
+    .j {text-align:justify;}
+    .fl {float:left;}
+    .fr {float:right;}
+    ::placeholder {color:#A0A0A0; opacity: 1;}
+    ::-ms-input-placeholder {color:#A0A0A0;}
+    .blink {animation:blink_ani 500ms steps(44) infinite normal;}
+    @keyframes blink_ani {from{filter:opacity(1);} to{filter:opacity(0);}}
+  </STYLE>
+  <SCRIPT TYPE="text/javascript" SRC="js/funciones.js"></SCRIPT>
+</HEAD>
+
+<body>
+  <div class="top">UNIVERSIDAD DE SANTIAGO DE CHILE</div>
+  <center>
+    <div class="main">
+      <div class="login">
+        <img src="img/logo_verde_h.png">
+        <p class="tit">FONDO SOLIDARIO DE CRÉDITO UNIVERSITARIO</p>
+        <p><center>Fecha Actual: {FECHA_ACTUAL}</center></p>
+        
+        <form action="procesar_login.php" method="POST">
+          <input name="rut" id="RUT" type="text" class="usr" maxlength="10" value="" placeholder="RUT " autocomplete="off" autofocus required>
+          
+          <input name="pwd" id="pwd" type="password" class="pwd" maxlength="15" value="" placeholder="(dd/mm/aaaa)" required>
+        
+          <input type="submit" class="sbm" value="Ingresar" name="b_ingresar" id="b_ingresar" value="Ingresar">
+        </form>
+        
+        <a href="indexa498.html?p=ayuda" class="fl">Ayuda</a>
+        <a href="index7bef.html?p=solicitar_clave" class="fr">Solicitar clave</a>
+      </div>
+    </div>
+  </center>
+</body>
+</HTML>

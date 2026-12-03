@@ -11,7 +11,6 @@ CREATE OR REPLACE PROCEDURE spu_deuda (
  , ve_devoluion_a  			  IN	   VARCHAR := NULL
  , ve_rut_devolucion		  IN       VARCHAR := NULL
  , ve_motivo_devolucion       IN       VARCHAR := NULL
- , ve_estado_devolucion       IN       VARCHAR := NULL
 )
 AS
 BEGIN
@@ -20,7 +19,6 @@ BEGIN
       KL_MODIFICA_CARTERA                     NUMBER:= 3;
       KL_MODIFICA_UNIVERSIDAD                 NUMBER:= 4;
       KL_ESTADO_PP_MOROSA                     NUMBER:= 4;
-      KL_ESTADO_PAGARE_PROC_DEV               NUMBER:= To_Number(f_get_constante('K_EST_PAGARE_PROC_DEV'));
 
       vl_cod_cartera_old                      NUMBER;
       vl_cod_universidad_old                  NUMBER;
@@ -79,7 +77,7 @@ BEGIN
       ELSIF (ve_operacion = 'DEVOLUCION')
       THEN
 	      UPDATE pagare
-		    SET cod_estado_pagare       = KL_ESTADO_PAGARE_PROC_DEV
+		    SET cod_estado_pagare       = To_Number(f_get_constante('K_EST_PAGARE_DEV'))
             ,cod_usuario_devolucion = ve_cod_usuario
 		        ,fecha_devolucion 		  = SYSDATE
 		        ,devolucion_a			  = ve_devoluion_a
@@ -92,7 +90,7 @@ BEGIN
 		    -- Si es 999 = COD_EMPRESA_COBRANZA = NULL
 		    -- Si es 1 = COD_EMPRESA_COBRANZA = 1
 		    -- Si es 2 = COD_EMPRESA_COBRANZA = 2 y asi sucesivamente si es que tiene mas empresas de cobranza
-
+		
 		    IF (ve_cod_cartera != 999)THEN
 			    update  PLAN_PAGO
 			    set		  COD_EMPRESA_COBRANZA = ve_cod_cartera
@@ -108,3 +106,4 @@ BEGIN
    END;
 END;
 /
+

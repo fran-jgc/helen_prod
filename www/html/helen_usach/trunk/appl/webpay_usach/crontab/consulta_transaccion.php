@@ -4,7 +4,7 @@ function consultarTransaccion($numTransaction) {
     $url = "https://webpay-server-test.usach.cl/api/transaction/detail";
 
     $username = 'api.helen';
-    $password = '4feoh4G9Zx2u';
+    $password = 'kvpzukmmmsjgjpfc';
 
     $data = json_encode(["numTransaction" => $numTransaction]);
 
